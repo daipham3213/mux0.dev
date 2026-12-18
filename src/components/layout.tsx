@@ -3,8 +3,16 @@ import { createRoot } from "react-dom/client";
 import "../styles.css";
 import { Header } from "./header.tsx";
 
-export function Layout({ children }: { children: ReactNode }) {
-  return (
+/** `bleed`: the page fills the window and the header floats over it. */
+export function Layout({ children, bleed = false }: { children: ReactNode; bleed?: boolean }) {
+  return bleed ? (
+    <div className="relative min-h-dvh">
+      <div className="absolute inset-x-0 top-0 z-10">
+        <Header />
+      </div>
+      <main>{children}</main>
+    </div>
+  ) : (
     <div className="flex min-h-dvh flex-col">
       <Header />
       <main className="flex-1 px-4 py-6 md:px-8">{children}</main>
@@ -13,10 +21,10 @@ export function Layout({ children }: { children: ReactNode }) {
 }
 
 /** Mount a page into #root inside the shared layout. */
-export function mount(page: ReactNode) {
+export function mount(page: ReactNode, { bleed = false } = {}) {
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
-      <Layout>{page}</Layout>
+      <Layout bleed={bleed}>{page}</Layout>
     </StrictMode>,
   );
 }

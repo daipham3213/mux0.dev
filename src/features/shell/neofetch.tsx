@@ -17,9 +17,9 @@ export function Neofetch() {
     ["certs", "CKA · CKAD"],
   ];
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:gap-8">
+    <div className="flex flex-col gap-4 @3xl:flex-row @3xl:gap-8">
       {/* tight leading so the half blocks of the two rows meet */}
-      <pre aria-hidden className="pt-1 text-[32px] leading-[1.15] text-fg max-sm:text-[24px]">
+      <pre aria-hidden className="pt-1 text-[24px] leading-[1.15] text-fg @lg:text-[32px]">
         {MARK.join("\n")}
       </pre>
       <div>

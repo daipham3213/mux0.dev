@@ -3,21 +3,29 @@
 
 /*
  * Tokens: see notes/2026-12-18-terminal-portfolio.md.
- * :root is the room (and /plain): warm dark ramp.
- * .crt-screen re-points the same tokens to amber phosphor, so the shell's
+ * :root is the room and /plain: a light warm ramp.
+ * The scene page takes its background from the photo's wall.
+ * .crt-tube re-points the same tokens to amber phosphor, so the shell's
  * classes (text-fg, bg-raised, ...) need no CRT-specific variants.
  */
 :root {
-  color-scheme: dark;
-  --bg: #12110f;
-  --raised: #262421;
-  --fg: #efe9de;
-  --fg-2: #aaa398;
-  --fg-3: #8a847a;
-  --accent: #f0a640;
-  --err: #e5484d;
-  --ok: #4cc38a;
+  color-scheme: light;
+  --bg: #f7f4ee;
+  --raised: #efe9df;
+  --fg: #1f1b16;
+  --fg-2: #5e554a;
+  --fg-3: #6f665a;
+  --accent: #9a5800;
+  --err: #dc2626;
+  --ok: #16a34a;
   --line: color-mix(in oklab, var(--fg) 8%, transparent);
+}
+
+/* the shell page: the room is the photo, the header sits on its wall */
+:root:has(.scene) {
+  --bg: #c0b49f;
+  --fg-3: #463f36;
+  --line: transparent;
 }
 
 @theme inline {
@@ -58,155 +66,38 @@
 }
 
 @layer components {
-  /*
-   * A 90s beige PC monitor, front view, lit from the top left.
-   * case → bevel (sloped plastic, per-side border colours) → glass (unlit tube
-   * border) → tube (the picture, amber phosphor tokens).
-   */
-  .crt-case {
-    padding: 28px 28px 0;
-    border-radius: 18px 18px 22px 22px;
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E"),
-      radial-gradient(120% 90% at 25% 0%, rgb(255 255 255 / 0.12), transparent 60%),
-      linear-gradient(180deg, #d9d2c0 0%, #cdc5b1 55%, #bdb5a0 100%);
-    box-shadow:
-      inset 0 2px 1px rgb(255 255 255 / 0.55),
-      inset 3px 0 3px rgb(255 255 255 / 0.18),
-      inset -3px 0 3px rgb(0 0 0 / 0.08),
-      inset 0 -4px 3px rgb(0 0 0 / 0.16),
-      0 1px 0 rgb(0 0 0 / 0.5),
-      0 40px 80px -30px rgb(0 0 0 / 0.85);
+  /* the power button and LED are drawn by the photo; these sit exactly on them */
+  .crt-power {
+    border-radius: 9999px;
+    transition:
+      background-color 120ms var(--ease-out),
+      box-shadow 120ms var(--ease-out);
   }
-
-  /* the plastic slopes down to the glass: top in shadow, bottom catches light */
-  .crt-bevel {
-    border: 12px solid;
-    border-color: #958d79 #bfb7a3 #ddd6c4 #a8a08c;
-    border-radius: 22px;
-    box-shadow:
-      0 0 0 1px rgb(0 0 0 / 0.1),
-      inset 0 0 0 1px rgb(0 0 0 / 0.35);
+  .crt-power:hover {
+    background: rgb(0 0 0 / 0.06);
   }
-
-  .crt-glass {
-    position: relative;
-    padding: 10px;
-    border-radius: 10px;
-    background: radial-gradient(ellipse at 50% 40%, #171814, #070806 75%);
-    box-shadow:
-      inset 0 0 24px rgb(0 0 0 / 0.9),
-      0 10px 24px rgb(255 160 0 / 0.1);
+  .crt-power:active {
+    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3);
   }
-  /* one soft reflection on the convex glass, above the picture */
-  .crt-glass::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    border-radius: inherit;
-    background:
-      radial-gradient(55% 35% at 22% 10%, rgb(255 255 255 / 0.08), transparent 70%),
-      linear-gradient(165deg, rgb(255 255 255 / 0.04), transparent 35%);
-  }
-
-  .crt-chin {
-    display: flex;
-    height: 56px;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 8px;
-  }
-
-  .crt-badge {
-    font-size: 15px;
-    font-weight: 600;
-    color: #8c846f;
-    text-shadow:
-      0 1px 0 rgb(255 255 255 / 0.55),
-      0 -1px 0 rgb(0 0 0 / 0.12);
-  }
-
-  /* recessed strip holding the controls */
-  .crt-panel {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 10px;
-    border-radius: 6px;
-    background: linear-gradient(180deg, #bab29e, #c8c0ad);
-    box-shadow:
-      inset 0 1px 2px rgb(0 0 0 / 0.25),
-      0 1px 0 rgb(255 255 255 / 0.45);
-  }
-
-  .crt-key {
-    width: 18px;
-    height: 10px;
-    border-radius: 2px;
-    background: linear-gradient(180deg, #d6cfbd, #b9b19d);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.5),
-      0 1px 1px rgb(0 0 0 / 0.3);
+  .crt-power:focus-visible {
+    outline: 2px solid #1f1b16;
+    outline-offset: 2px;
+    border-radius: 9999px;
   }
 
   .crt-led {
-    width: 6px;
-    height: 6px;
     border-radius: 9999px;
     background: #63d46b;
-    box-shadow:
-      0 0 4px rgb(99 212 107 / 0.8),
-      inset 0 -1px 1px rgb(0 0 0 / 0.3);
+    box-shadow: 0 0 4px rgb(99 212 107 / 0.9);
     transition: background-color 150ms var(--ease-out);
   }
   /* standby: amber, like the real thing */
   .crt-led[data-off] {
     background: #e0962e;
-    box-shadow:
-      0 0 3px rgb(224 150 46 / 0.6),
-      inset 0 -1px 1px rgb(0 0 0 / 0.3);
+    box-shadow: 0 0 3px rgb(224 150 46 / 0.7);
   }
 
-  .crt-power {
-    width: 24px;
-    height: 20px;
-    border-radius: 4px;
-    background: linear-gradient(180deg, #d9d2c0, #b3ab97);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.6),
-      inset 0 -2px 0 rgb(0 0 0 / 0.12),
-      0 1px 2px rgb(0 0 0 / 0.4);
-    transition:
-      transform 120ms var(--ease-out),
-      box-shadow 120ms var(--ease-out);
-  }
-  .crt-power:active {
-    transform: translateY(1px);
-    box-shadow:
-      inset 0 1px 2px rgb(0 0 0 / 0.25),
-      0 0 0 rgb(0 0 0 / 0.4);
-  }
-
-  /* tilt-swivel stand: neck in the case's shadow, foot with a contact shadow */
-  .crt-neck {
-    width: 16%;
-    height: 14px;
-    background: linear-gradient(180deg, #2f2c25, #5d574a);
-  }
-  .crt-foot {
-    width: 46%;
-    height: 18px;
-    border-radius: 10px 10px 16px 16px / 6px 6px 16px 16px;
-    background: linear-gradient(180deg, #d3cbb8, #a8a08c);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.55),
-      inset 0 -2px 2px rgb(0 0 0 / 0.15),
-      0 18px 28px -10px rgb(0 0 0 / 0.8);
-  }
-
-  /* --- the picture: amber phosphor --- */
+  /* --- the picture: amber phosphor on the photo's glass --- */
   .crt-tube {
     --bg: #0d0a05;
     --raised: #2a1d06;
@@ -220,9 +111,8 @@
 
     position: relative;
     overflow: hidden;
-    /* elliptical corners: the slightly bulged picture of a tube */
-    border-radius: 18px / 24px;
-    background: #0a0805;
+    /* the glass's rounded, slightly bulged corners */
+    border-radius: 4.8% / 6.6%;
   }
 
   .crt-tube ::selection {
@@ -231,7 +121,7 @@
     text-shadow: none;
   }
 
-  /* scanlines, then the picture darkening toward its corners; never clickable */
+  /* scanlines, then the picture darkening toward its edges and one glass highlight */
   .crt-tube::before,
   .crt-tube::after {
     content: "";
@@ -245,14 +135,17 @@
     background: repeating-linear-gradient(180deg, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px);
   }
   .crt-tube::after {
-    background: radial-gradient(ellipse at center, transparent 58%, rgb(0 0 0 / 0.55) 100%);
-    box-shadow: inset 0 0 12px rgb(0 0 0 / 0.8);
+    background:
+      radial-gradient(55% 35% at 22% 10%, rgb(255 255 255 / 0.06), transparent 70%),
+      radial-gradient(ellipse at center, transparent 58%, rgb(0 0 0 / 0.55) 100%);
+    box-shadow: inset 0 0 14px rgb(0 0 0 / 0.85);
   }
 
   .crt-picture {
+    container-type: inline-size;
     height: 100%;
     overflow-y: auto;
-    padding: 20px 28px;
+    padding: 16px 20px;
     background: var(--bg);
     color: var(--fg);
     text-shadow: 0 0 3px color-mix(in srgb, currentColor 45%, transparent);
@@ -301,21 +194,12 @@
     }
   }
 
+  /* phones: no photo, a plain beige frame around the screen */
   @media (max-width: 639px) {
-    .crt-case {
-      padding: 8px;
-      border-radius: 14px;
-    }
-    .crt-bevel {
-      border-width: 6px;
-      border-radius: 12px;
-    }
-    .crt-glass {
-      padding: 6px;
-      border-radius: 6px;
-    }
     .crt-tube {
-      border-radius: 10px / 12px;
+      border: 8px solid #cdc4b0;
+      border-radius: 16px;
+      box-shadow: 0 1px 0 rgb(255 255 255 / 0.4);
     }
     .crt-picture {
       padding: 14px;
@@ -325,7 +209,6 @@
 
 @media print {
   :root {
-    color-scheme: light;
     --bg: #fff;
     --fg: #111;
     --fg-2: #333;

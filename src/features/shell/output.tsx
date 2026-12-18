@@ -83,18 +83,28 @@ function FirstCell({ row, onRun }: { row: Row; onRun: Run }) {
   return <span className="text-fg">{label}</span>;
 }
 
+const fold = "@max-3xl:flex @max-3xl:flex-wrap @max-3xl:pb-2";
+
+/** Names stay on one line; so does the last column of a wide row. Middle columns wrap. */
+function cellClass(j: number, n: number) {
+  if (j === 0) return "whitespace-nowrap";
+  if (n < 3) return "";
+  if (j === n - 1) return "whitespace-nowrap @max-3xl:ml-auto";
+  return "@max-3xl:order-last @max-3xl:w-full @max-3xl:pl-[2ch]";
+}
+
 function Table({ rows, onRun }: { rows: Row[]; onRun: Run }) {
   return (
     <div className="overflow-x-auto">
       <table>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={i}>
+            // on a narrow screen a wide row folds: name and last column, then the middle below
+            <tr key={i} className={row.cells.length > 2 ? fold : undefined}>
               {row.cells.map((cell, j) => (
-                // names and the last column stay on one line; middle columns wrap
                 <td
                   key={j}
-                  className={`pr-6 align-top last:pr-0 ${j === 0 || j === row.cells.length - 1 ? "whitespace-nowrap" : ""}`}
+                  className={`pr-6 align-top last:pr-0 ${cellClass(j, row.cells.length)}`}
                 >
                   {j === 0 ? (
                     <FirstCell row={row} onRun={onRun} />

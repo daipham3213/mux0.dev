@@ -6,4 +6,5 @@ mount(
   <Crt>
     <Terminal />
   </Crt>,
+  { bleed: true },
 );
