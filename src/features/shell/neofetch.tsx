@@ -1,4 +1,5 @@
-const MARK = ["┌┬┐┬ ┬─┐ ┬┌─┐", "││││ │┌┴┬┘│ │", "┴ ┴└─┘┴ └─└─┘"];
+// "mux0" in half-block letters, drawn large.
+const MARK = ["█▀▄▀█ █ █ ▀▄▀ █▀█", "█ ▀ █ █▄█ █ █ █▄█"];
 const STARTED = new Date(2022, 7, 1); // joined FPT Smart Cloud, Aug 2022
 
 export function uptime(now = new Date()) {
@@ -9,7 +10,7 @@ export function uptime(now = new Date()) {
 
 export function Neofetch() {
   const facts: [string, string][] = [
-    ["role", "senior cloud platform engineer"],
+    ["role", "cloud platform engineer"],
     ["org", "FPT Smart Cloud"],
     ["uptime", uptime()],
     ["stack", "OpenStack · VyOS · Kubernetes · OpenTelemetry"],
@@ -17,8 +18,8 @@ export function Neofetch() {
   ];
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:gap-8">
-      {/* 1.32 = JetBrains Mono ascent + descent, so box-drawing strokes join */}
-      <pre aria-hidden className="pt-1 text-fg leading-[1.32]">
+      {/* tight leading so the half blocks of the two rows meet */}
+      <pre aria-hidden className="pt-1 text-[32px] leading-[1.15] text-fg max-sm:text-[24px]">
         {MARK.join("\n")}
       </pre>
       <div>

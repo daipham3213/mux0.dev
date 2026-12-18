@@ -29,8 +29,8 @@ const muted = (text: string): Block => ({ kind: "text", text, tone: "muted" });
 const slug = (f: FileNode) => f.name.replace(/\.md$/, "");
 
 /** Files of a folder, by frontmatter `order` (missing = last), then name. */
-const filesIn = (ctx: Ctx, dir: string): FileNode[] => {
-  const node = lookup(ctx.root, dir);
+export const filesIn = (root: DirNode, dir: string): FileNode[] => {
+  const node = lookup(root, dir);
   const rank = (f: FileNode) => Number(f.meta.order ?? Infinity);
   return node?.kind === "dir"
     ? list(node)
@@ -116,7 +116,7 @@ const open: Cmd = (args, ctx) => {
 const folder =
   (cmd: string, cells: (f: FileNode) => string[], linkOnly = false): Cmd =>
   (args, ctx) => {
-    const files = filesIn(ctx, cmd);
+    const files = filesIn(ctx.root, cmd);
     if (args.length) {
       const file = files.find((f) => slug(f) === args[0] || f.name === args[0]);
       return file
@@ -147,9 +147,9 @@ const experience = folder("experience", (f) => [
 const resume: Cmd = (_args, ctx) => {
   const paths = [
     "about.md",
-    ...["experience", "projects"].flatMap((d) => filesIn(ctx, d).map((f) => f.path)),
+    ...["experience", "projects"].flatMap((d) => filesIn(ctx.root, d).map((f) => f.path)),
     "skills.md",
-    ...["certs", "writing"].flatMap((d) => filesIn(ctx, d).map((f) => f.path)),
+    ...["certs", "writing"].flatMap((d) => filesIn(ctx.root, d).map((f) => f.path)),
     "contact.md",
   ];
   return cat(

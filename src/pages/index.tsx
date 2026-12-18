@@ -1,4 +1,9 @@
+import { Crt } from "../components/crt.tsx";
 import { mount } from "../components/layout.tsx";
 import { Terminal } from "../features/shell/terminal.tsx";
 
-mount(<Terminal />);
+mount(
+  <Crt>
+    <Terminal />
+  </Crt>,
+);

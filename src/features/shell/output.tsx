@@ -1,11 +1,14 @@
 import type { ReactNode } from "react";
 import type { Block, Row } from "./commands.ts";
+import { unwrap } from "./markdown.ts";
 import { Neofetch } from "./neofetch.tsx";
 
 type Run = (line: string) => void;
 
 const linkClass = "text-accent underline-offset-4 hover:underline";
-const runClass = "text-fg transition-colors duration-150 ease-out hover:text-accent";
+// Hover is an inverse block, like a selected cell on a terminal.
+const runClass =
+  "-mx-1 rounded-sm px-1 text-fg transition-colors duration-150 ease-out hover:bg-fg hover:text-bg";
 
 function Link({ href, children }: { href: string; children: ReactNode }) {
   const external = href.startsWith("http");
@@ -19,7 +22,7 @@ function Link({ href, children }: { href: string; children: ReactNode }) {
 const INLINE = /\[([^\]]+)\]\(([^)]+)\)|`([^`]+)`/g;
 
 /** Inline Markdown: links and `code` only. */
-function inline(text: string): ReactNode[] {
+export function inline(text: string): ReactNode[] {
   const out: ReactNode[] = [];
   let last = 0;
   for (const m of text.matchAll(INLINE)) {
@@ -45,10 +48,12 @@ function inline(text: string): ReactNode[] {
 function Markdown({ body }: { body: string }) {
   return (
     <div className="whitespace-pre-wrap text-fg-2">
-      {body.split("\n").map((line, i) => {
+      {unwrap(body).map((line, i) => {
         const h = /^(#+) (.*)/.exec(line);
+        const item = /^\s*[-*] /.test(line);
         return (
-          <div key={i}>
+          // list items get a hanging indent so wrapped lines align after "- "
+          <div key={i} className={item ? "pl-[2ch] -indent-[2ch]" : undefined}>
             {h ? (
               <>
                 <span className="text-fg-3">{h[1]} </span>
@@ -86,7 +91,11 @@ function Table({ rows, onRun }: { rows: Row[]; onRun: Run }) {
           {rows.map((row, i) => (
             <tr key={i}>
               {row.cells.map((cell, j) => (
-                <td key={j} className="pr-6 align-top whitespace-nowrap last:pr-0">
+                // names and the last column stay on one line; middle columns wrap
+                <td
+                  key={j}
+                  className={`pr-6 align-top last:pr-0 ${j === 0 || j === row.cells.length - 1 ? "whitespace-nowrap" : ""}`}
+                >
                   {j === 0 ? (
                     <FirstCell row={row} onRun={onRun} />
                   ) : (
