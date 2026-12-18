@@ -1,0 +1,236 @@
+import { type DirNode, type FileNode, HOME, display, list, lookup, resolve } from "./fs.ts";
+
+export type Row = { cells: string[]; run?: string; href?: string };
+export type Block =
+  | { kind: "text"; text: string; tone?: "muted" | "error" }
+  | { kind: "md"; body: string }
+  | { kind: "table"; rows: Row[] }
+  | { kind: "names"; items: { label: string; run: string }[] }
+  | { kind: "chips"; commands: string[] }
+  | { kind: "neofetch" };
+
+export type Ctx = { root: DirNode; cwd: string; history: string[] };
+export type Result = {
+  blocks: Block[];
+  exit: number;
+  cwd?: string;
+  clear?: boolean;
+  open?: string;
+  navigate?: string;
+};
+type Cmd = (args: string[], ctx: Ctx) => Result;
+
+const ok = (...blocks: Block[]): Result => ({ blocks, exit: 0 });
+const fail = (text: string, exit = 1): Result => ({
+  blocks: [{ kind: "text", text, tone: "error" }],
+  exit,
+});
+const muted = (text: string): Block => ({ kind: "text", text, tone: "muted" });
+const slug = (f: FileNode) => f.name.replace(/\.md$/, "");
+
+/** Files of a folder, by frontmatter `order` (missing = last), then name. */
+const filesIn = (ctx: Ctx, dir: string): FileNode[] => {
+  const node = lookup(ctx.root, dir);
+  const rank = (f: FileNode) => Number(f.meta.order ?? Infinity);
+  return node?.kind === "dir"
+    ? list(node)
+        .filter((n): n is FileNode => n.kind === "file")
+        .sort((a, b) => rank(a) - rank(b))
+    : [];
+};
+
+/** Things `open` can open: link fields of contact.md, plus any file with `url` (key: `open` or slug). */
+export function openTargets(root: DirNode): Map<string, string> {
+  const targets = new Map<string, string>();
+  const walk = (dir: DirNode) => {
+    for (const n of list(dir)) {
+      if (n.kind === "dir") walk(n);
+      else if (n.name === "contact.md") {
+        for (const [k, v] of Object.entries(n.meta))
+          if (/^(https?|mailto):/.test(v)) targets.set(k, v);
+      } else if (n.meta.url) targets.set(n.meta.open ?? slug(n), n.meta.url);
+    }
+  };
+  walk(root);
+  return targets;
+}
+
+// --- shell ---------------------------------------------------------------
+
+const cat: Cmd = (args, ctx) => {
+  if (!args.length) return fail("cat: missing file operand");
+  const blocks: Block[] = [];
+  let exit = 0;
+  for (const arg of args) {
+    const node = lookup(ctx.root, resolve(ctx.cwd, arg));
+    const error = !node ? "No such file or directory" : node.kind === "dir" ? "Is a directory" : "";
+    if (node?.kind === "file") blocks.push({ kind: "md", body: node.body });
+    else {
+      blocks.push({ kind: "text", text: `cat: ${arg}: ${error}`, tone: "error" });
+      exit = 1;
+    }
+  }
+  return { blocks, exit };
+};
+
+const ls: Cmd = (args, ctx) => {
+  const long = args.some((a) => /^-\w*l/.test(a));
+  const target = args.find((a) => !a.startsWith("-")) ?? ".";
+  const node = lookup(ctx.root, resolve(ctx.cwd, target));
+  if (!node) return fail(`ls: cannot access '${target}': No such file or directory`, 2);
+  if (node.kind === "file") return ok({ kind: "text", text: node.name });
+  const items = list(node).map((n) => ({
+    label: n.kind === "dir" ? `${n.name}/` : n.name,
+    run: `${n.kind === "dir" ? "ls" : "cat"} ${display(n.path)}`,
+    summary:
+      n.kind === "file" ? (n.meta.summary ?? n.meta.title ?? "") : `${n.children.size} items`,
+  }));
+  if (!items.length) return ok();
+  return long
+    ? ok({ kind: "table", rows: items.map((i) => ({ cells: [i.label, i.summary], run: i.run })) })
+    : ok({ kind: "names", items });
+};
+
+const cd: Cmd = (args, ctx) => {
+  const target = args[0] ?? "~";
+  const path = resolve(ctx.cwd, target);
+  const node = lookup(ctx.root, path);
+  if (!node) return fail(`cd: ${target}: No such file or directory`);
+  if (node.kind !== "dir") return fail(`cd: ${target}: Not a directory`);
+  return { blocks: [], exit: 0, cwd: path };
+};
+
+const open: Cmd = (args, ctx) => {
+  const targets = openTargets(ctx.root);
+  const names = [...targets.keys()];
+  if (!args.length)
+    return ok({ kind: "names", items: names.map((n) => ({ label: n, run: `open ${n}` })) });
+  const url = targets.get(args[0]);
+  if (!url) return fail(`open: ${args[0]}: unknown target. Try ${names.join(", ")}`);
+  return { blocks: [muted(`opening ${url}`)], exit: 0, open: url };
+};
+
+// --- portfolio utilities ---------------------------------------------------
+
+/** `<cmd>` lists the folder of the same name as a table; `<cmd> <name>` shows one file from it. */
+const folder =
+  (cmd: string, cells: (f: FileNode) => string[], linkOnly = false): Cmd =>
+  (args, ctx) => {
+    const files = filesIn(ctx, cmd);
+    if (args.length) {
+      const file = files.find((f) => slug(f) === args[0] || f.name === args[0]);
+      return file
+        ? ok({ kind: "md", body: file.body })
+        : fail(`${cmd}: ${args[0]}: not found. Try ${cmd}`);
+    }
+    const rows = files.map((f) =>
+      linkOnly
+        ? { cells: cells(f), href: f.meta.url }
+        : { cells: cells(f), run: `${cmd} ${slug(f)}` },
+    );
+    return linkOnly
+      ? ok({ kind: "table", rows })
+      : ok({ kind: "table", rows }, muted(`${cmd} <name> for details`));
+  };
+
+const file =
+  (path: string): Cmd =>
+  (_args, ctx) =>
+    cat([`~/${path}`], ctx);
+
+const experience = folder("experience", (f) => [
+  f.meta.period ?? "",
+  f.meta.org ?? "",
+  f.meta.title ?? "",
+]);
+
+const resume: Cmd = (_args, ctx) => {
+  const paths = [
+    "about.md",
+    ...["experience", "projects"].flatMap((d) => filesIn(ctx, d).map((f) => f.path)),
+    "skills.md",
+    ...["certs", "writing"].flatMap((d) => filesIn(ctx, d).map((f) => f.path)),
+    "contact.md",
+  ];
+  return cat(
+    paths.map((p) => `~/${p}`),
+    ctx,
+  );
+};
+
+const help: Cmd = () =>
+  ok(
+    muted("portfolio"),
+    {
+      kind: "table",
+      rows: [
+        ["about", "who I am"],
+        ["experience", "where I've worked"],
+        ["projects", "what I've built"],
+        ["skills", "what I work with"],
+        ["writing", "articles"],
+        ["certs", "certifications"],
+        ["contact", "where to reach me"],
+        ["resume", "everything at once (man dai)"],
+      ].map(([cmd, what]) => ({ cells: [cmd, what], run: cmd })),
+    },
+    muted("shell"),
+    { kind: "text", text: "ls [-l]  cd  cat  pwd  open  history  clear  whoami  plain" },
+  );
+
+// --- registry --------------------------------------------------------------
+
+const commands: Record<string, Cmd> = {
+  help,
+  about: file("about.md"),
+  experience,
+  work: experience,
+  projects: folder("projects", (f) => [slug(f), f.meta.summary ?? "", f.meta.period ?? ""]),
+  skills: file("skills.md"),
+  writing: folder("writing", (f) => [f.meta.date ?? "", f.meta.title ?? slug(f)], true),
+  certs: folder(
+    "certs",
+    (f) => [f.meta.title ?? slug(f), f.meta.name ?? "", f.meta.issuer ?? ""],
+    true,
+  ),
+  contact: file("contact.md"),
+  resume,
+  man: (args, ctx) =>
+    !args.length
+      ? fail("What manual page do you want?")
+      : args[0] === "dai"
+        ? resume([], ctx)
+        : fail(`No manual entry for ${args[0]}`, 16),
+  neofetch: () => ok({ kind: "neofetch" }),
+  ls,
+  cd,
+  cat,
+  pwd: (_args, ctx) => ok({ kind: "text", text: ctx.cwd ? `${HOME}/${ctx.cwd}` : HOME }),
+  open,
+  whoami: () => ok({ kind: "text", text: "dai" }),
+  history: (_args, ctx) =>
+    ok({
+      kind: "text",
+      text: ctx.history.map((h, i) => `${String(i + 1).padStart(4)}  ${h}`).join("\n"),
+    }),
+  clear: () => ({ blocks: [], exit: 0, clear: true }),
+  plain: () => ({ blocks: [], exit: 0, navigate: "/plain" }),
+  sudo: () => fail("dai is not in the sudoers file. This incident will be reported"),
+};
+
+/** Names offered by tab completion (hidden: sudo). */
+export const commandNames = Object.keys(commands).filter((n) => n !== "sudo");
+
+/** Folder each utility reads, for completing `projects <name>`. */
+export const utilityDirs: Record<string, string> = {
+  experience: "experience",
+  work: "experience",
+  projects: "projects",
+};
+
+export function run(line: string, ctx: Ctx): Result {
+  const [name, ...args] = line.trim().split(/\s+/);
+  if (!name) return ok();
+  const cmd = commands[name];
+  return cmd ? cmd(args, ctx) : fail(`bash: ${name}: command not found. Try help`, 127);
+}
