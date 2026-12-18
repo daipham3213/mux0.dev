@@ -40,7 +40,7 @@ describe("real content", () => {
 
   it("open has the contact and article targets", () => {
     expect([...openTargets(root).keys()]).toEqual(
-      expect.arrayContaining(["github", "linkedin", "mail", "superuser"]),
+      expect.arrayContaining(["github", "linkedin", "launchpad", "opendev", "mail", "superuser"]),
     );
   });
 
