@@ -1,0 +1,53 @@
+@import "tailwindcss";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* Tokens: see notes/2026-12-18-terminal-portfolio.md. Dark first; light is phase 5. */
+:root {
+  color-scheme: dark;
+  --bg: #0b0d14;
+  --raised: #1a1e28;
+  --fg: #eef0f5;
+  --fg-2: #a3a9b8;
+  --fg-3: #7a8296;
+  --accent: #f0a640;
+  --err: #e5484d;
+  --ok: #4cc38a;
+  --line: color-mix(in oklab, var(--fg) 8%, transparent);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-accent: var(--accent);
+  --color-err: var(--err);
+  --color-ok: var(--ok);
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 22px;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--raised);
+    color: var(--fg);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+}
