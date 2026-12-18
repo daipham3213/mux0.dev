@@ -1,0 +1,110 @@
+import { describe, expect, it } from "vite-plus/test";
+import { type Ctx, run } from "./commands.ts";
+import { buildTree } from "./fs.ts";
+
+const root = buildTree({
+  "about.md": "# About\nhello",
+  "skills.md": "python",
+  "contact.md": "---\ngithub: https://github.com/x\nnote: not a link\n---\nreach me",
+  "experience/fpt.md": "---\nperiod: 2022–now\norg: FPT\ntitle: Engineer\n---\nfpt body",
+  "projects/vpnaas.md": "---\nsummary: IPsec VPN\nperiod: 2023–\n---\nvpn body",
+  "writing/su.md": "---\ntitle: Story\nurl: https://su.test/a\nopen: superuser\n---\narticle",
+});
+const ctx = (cwd = ""): Ctx => ({ root, cwd, history: ["ls", "help"] });
+const sh = (line: string, cwd = "") => run(line, ctx(cwd));
+
+describe("utilities read the same files as the shell", () => {
+  it.each([
+    ["about", "cat ~/about.md"],
+    ["skills", "cat skills.md"],
+    ["contact", "cat contact.md"],
+    ["projects vpnaas", "cat projects/vpnaas.md"],
+    ["experience fpt", "cat experience/fpt.md"],
+    ["work fpt", "cat experience/fpt.md"],
+  ])("%s == %s", (utility, shell) => {
+    expect(sh(utility)).toEqual(sh(shell));
+  });
+
+  it("works from any cwd", () => {
+    expect(sh("about", "projects")).toEqual(sh("cat ~/about.md"));
+  });
+
+  it("projects lists a clickable table from frontmatter", () => {
+    expect(sh("projects").blocks[0]).toEqual({
+      kind: "table",
+      rows: [{ cells: ["vpnaas", "IPsec VPN", "2023–"], run: "projects vpnaas" }],
+    });
+  });
+
+  it("unknown entry fails with a hint", () => {
+    expect(sh("projects nope")).toMatchObject({
+      exit: 1,
+      blocks: [{ text: "projects: nope: not found. Try projects" }],
+    });
+  });
+
+  it("man dai == resume, and covers every file", () => {
+    const r = sh("man dai");
+    expect(r).toEqual(sh("resume"));
+    expect(r.blocks.map((b) => (b.kind === "md" ? b.body : ""))).toEqual([
+      "# About\nhello",
+      "fpt body",
+      "vpn body",
+      "python",
+      "article",
+      "reach me",
+    ]);
+  });
+});
+
+describe("shell", () => {
+  it("cd changes cwd, rejects files and missing paths", () => {
+    expect(sh("cd projects").cwd).toBe("projects");
+    expect(sh("cd", "projects").cwd).toBe("");
+    expect(sh("cd about.md")).toMatchObject({
+      exit: 1,
+      blocks: [{ text: "cd: about.md: Not a directory" }],
+    });
+    expect(sh("cd nope").exit).toBe(1);
+  });
+
+  it("cat reports dirs and missing files, keeps going", () => {
+    const r = sh("cat projects nope about.md");
+    expect(r.exit).toBe(1);
+    expect(r.blocks).toEqual([
+      { kind: "text", text: "cat: projects: Is a directory", tone: "error" },
+      { kind: "text", text: "cat: nope: No such file or directory", tone: "error" },
+      { kind: "md", body: "# About\nhello" },
+    ]);
+  });
+
+  it("ls short and long", () => {
+    expect(sh("ls").blocks[0]).toMatchObject({ kind: "names" });
+    expect(sh("ls -la projects").blocks[0]).toEqual({
+      kind: "table",
+      rows: [{ cells: ["vpnaas.md", "IPsec VPN"], run: "cat ~/projects/vpnaas.md" }],
+    });
+    expect(sh("ls nope").exit).toBe(2);
+  });
+
+  it("pwd shows the real-looking path", () => {
+    expect(sh("pwd", "projects").blocks[0]).toEqual({ kind: "text", text: "/home/dai/projects" });
+  });
+
+  it("open uses contact links and file urls", () => {
+    expect(sh("open github").open).toBe("https://github.com/x");
+    expect(sh("open superuser").open).toBe("https://su.test/a");
+    expect(sh("open note").exit).toBe(1);
+  });
+
+  it("unknown command is 127 with a hint", () => {
+    expect(sh("rm -rf /")).toMatchObject({
+      exit: 127,
+      blocks: [{ text: "bash: rm: command not found. Try help" }],
+    });
+  });
+
+  it("empty line does nothing", () => {
+    expect(sh("   ")).toEqual({ blocks: [], exit: 0 });
+  });
+});

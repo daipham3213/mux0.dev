@@ -1,0 +1,222 @@
+@import "tailwindcss";
+@import "@fontsource-variable/jetbrains-mono";
+
+/*
+ * Tokens: see notes/2026-12-18-terminal-portfolio.md.
+ * :root is the room and /plain: a light warm ramp.
+ * The scene page takes its background from the photo's wall.
+ * .crt-tube re-points the same tokens to amber phosphor, so the shell's
+ * classes (text-fg, bg-raised, ...) need no CRT-specific variants.
+ */
+:root {
+  color-scheme: light;
+  --bg: #f7f4ee;
+  --raised: #efe9df;
+  --fg: #1f1b16;
+  --fg-2: #5e554a;
+  --fg-3: #6f665a;
+  --accent: #9a5800;
+  --err: #dc2626;
+  --ok: #16a34a;
+  --line: color-mix(in oklab, var(--fg) 8%, transparent);
+}
+
+/* the shell page: the room is the photo, the header sits on its wall */
+:root:has(.scene) {
+  --bg: #c0b49f;
+  --fg-3: #463f36;
+  --line: transparent;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-accent: var(--accent);
+  --color-err: var(--err);
+  --color-ok: var(--ok);
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 22px;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--raised);
+    color: var(--fg);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+}
+
+@layer components {
+  /* the power button and LED are drawn by the photo; these sit exactly on them */
+  .crt-power {
+    border-radius: 9999px;
+    transition:
+      background-color 120ms var(--ease-out),
+      box-shadow 120ms var(--ease-out);
+  }
+  .crt-power:hover {
+    background: rgb(0 0 0 / 0.06);
+  }
+  .crt-power:active {
+    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3);
+  }
+  .crt-power:focus-visible {
+    outline: 2px solid #1f1b16;
+    outline-offset: 2px;
+    border-radius: 9999px;
+  }
+
+  .crt-led {
+    border-radius: 9999px;
+    background: #63d46b;
+    box-shadow: 0 0 4px rgb(99 212 107 / 0.9);
+    transition: background-color 150ms var(--ease-out);
+  }
+  /* standby: amber, like the real thing */
+  .crt-led[data-off] {
+    background: #e0962e;
+    box-shadow: 0 0 3px rgb(224 150 46 / 0.7);
+  }
+
+  /* --- the picture: amber phosphor on the photo's glass --- */
+  .crt-tube {
+    --bg: #0d0a05;
+    --raised: #2a1d06;
+    --fg: #ffb000;
+    --fg-2: #c98a1a;
+    --fg-3: #9c7226;
+    --accent: #ffb000;
+    --err: #ffb000;
+    --ok: #ffb000;
+    --line: color-mix(in oklab, var(--fg) 18%, transparent);
+
+    position: relative;
+    overflow: hidden;
+    /* the glass's rounded, slightly bulged corners */
+    border-radius: 4.8% / 6.6%;
+  }
+
+  .crt-tube ::selection {
+    background: var(--fg);
+    color: var(--bg);
+    text-shadow: none;
+  }
+
+  /* scanlines, then the picture darkening toward its edges and one glass highlight */
+  .crt-tube::before,
+  .crt-tube::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+  .crt-tube::before {
+    background: repeating-linear-gradient(180deg, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px);
+  }
+  .crt-tube::after {
+    background:
+      radial-gradient(55% 35% at 22% 10%, rgb(255 255 255 / 0.06), transparent 70%),
+      radial-gradient(ellipse at center, transparent 58%, rgb(0 0 0 / 0.55) 100%);
+    box-shadow: inset 0 0 14px rgb(0 0 0 / 0.85);
+  }
+
+  .crt-picture {
+    container-type: inline-size;
+    height: 100%;
+    overflow-y: auto;
+    padding: 16px 20px;
+    background: var(--bg);
+    color: var(--fg);
+    text-shadow: 0 0 3px color-mix(in srgb, currentColor 45%, transparent);
+    scrollbar-width: thin;
+    scrollbar-color: var(--fg-3) transparent;
+    animation: crt-on 450ms var(--ease-out) both;
+  }
+  .crt-picture[data-off] {
+    animation: crt-off 300ms var(--ease-out) forwards;
+  }
+
+  @keyframes crt-on {
+    0% {
+      transform: scale(0.4, 0.004);
+      opacity: 0;
+    }
+    40% {
+      transform: scale(1, 0.004);
+      opacity: 1;
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes crt-off {
+    0% {
+      transform: none;
+    }
+    60% {
+      transform: scale(1, 0.004);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(0, 0.004);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .crt-picture,
+    .crt-picture[data-off] {
+      animation: none;
+    }
+    .crt-picture[data-off] {
+      opacity: 0;
+    }
+  }
+
+  /* phones: no photo, a plain beige frame around the screen */
+  @media (max-width: 639px) {
+    .crt-tube {
+      border: 8px solid #cdc4b0;
+      border-radius: 16px;
+      box-shadow: 0 1px 0 rgb(255 255 255 / 0.4);
+    }
+    .crt-picture {
+      padding: 14px;
+    }
+  }
+}
+
+@media print {
+  :root {
+    --bg: #fff;
+    --fg: #111;
+    --fg-2: #333;
+    --fg-3: #555;
+    --accent: #111;
+    --line: #ddd;
+  }
+  header nav {
+    display: none;
+  }
+}
