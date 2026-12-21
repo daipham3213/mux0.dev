@@ -73,6 +73,12 @@
       background-color 120ms var(--ease-out),
       box-shadow 120ms var(--ease-out);
   }
+  /* the drawn button is ~27px; the hit area reaches 45px for fingers */
+  .crt-power::before {
+    content: "";
+    position: absolute;
+    inset: -9px;
+  }
   .crt-power:hover {
     background: rgb(0 0 0 / 0.06);
   }
@@ -112,6 +118,17 @@
       aspect-ratio: var(--ratio);
       height: min(100dvh, 109vw);
       height: max(240px, round(down, min(100dvh, 109vw), 240px));
+    }
+  }
+  /* phones: no scene; the stage is the monitor, a pixel bezel drawn as a 9-slice with the chin below */
+  @media (max-width: 639px) {
+    .crt-stage {
+      position: relative;
+      height: calc(100dvh - 56px);
+      border-style: solid;
+      border-width: var(--border);
+      border-image: var(--frame) var(--slice) stretch;
+      image-rendering: pixelated;
     }
   }
   /* on 2× screens half steps (3.5×) are still whole device pixels */
@@ -217,13 +234,7 @@
     }
   }
 
-  /* phones: no photo, a plain beige frame around the screen */
   @media (max-width: 639px) {
-    .crt-tube {
-      border: 8px solid #cdc4b0;
-      border-radius: 16px;
-      box-shadow: 0 1px 0 rgb(255 255 255 / 0.4);
-    }
     .crt-picture {
       padding: 14px;
     }

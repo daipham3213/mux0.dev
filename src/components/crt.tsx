@@ -1,4 +1,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
+import badge from "../assets/phone-badge.png";
+import controls from "../assets/phone-controls.png";
+import frame from "../assets/phone-frame.png";
 import layout from "../assets/scene.json";
 import scene from "../assets/scene-wide.png";
 import { powerOff, powerOn } from "../features/sound.ts";
@@ -14,7 +17,26 @@ const at = (b: Box) =>
     "--h": `${b.height}%`,
   }) as CSSProperties;
 const BOX = "left-(--l) top-(--t) w-(--w) h-(--h)";
-const STAGE = { "--ratio": layout.width / layout.height } as CSSProperties;
+const P = layout.phone;
+const px = (artPx: number) => `${artPx * P.scale}px`;
+const { top, right, bottom, left } = P.slice;
+const STAGE = {
+  "--ratio": layout.width / layout.height,
+  // phones: the stage itself is the monitor, a 9-slice pixel bezel (see .crt-stage)
+  "--frame": `url(${frame})`,
+  "--slice": `${top} ${right} ${bottom} ${left}`,
+  "--border": [top, right, bottom, left].map(px).join(" "),
+} as CSSProperties;
+/** Phone chin pieces sit 4 art px above the bezel's bottom edge, 6 in from its sides. */
+const chinY = px(4 - bottom);
+
+/** A box on a phone sprite, in art px, as absolute CSS px. */
+const box = (b: { x: number; y: number; w: number; h: number }): CSSProperties => ({
+  left: px(b.x),
+  top: px(b.y),
+  width: px(b.w),
+  height: px(b.h),
+});
 
 /** Fired by the terminal for every command; the switch's port LEDs show it as traffic. */
 export const TRAFFIC = "mux0:traffic";
@@ -52,7 +74,7 @@ export function Crt({ children }: { children: ReactNode }) {
         />
         <div
           style={at(layout.tube)}
-          className="crt-tube max-sm:h-[calc(100dvh-56px)] sm:absolute sm:left-(--l) sm:top-(--t) sm:h-(--h) sm:w-(--w)"
+          className="crt-tube max-sm:h-full sm:absolute sm:left-(--l) sm:top-(--t) sm:h-(--h) sm:w-(--w)"
         >
           <div key={boot} className="crt-picture" data-off={off} inert={!on}>
             {children}
@@ -84,6 +106,38 @@ export function Crt({ children }: { children: ReactNode }) {
           style={at(layout.power)}
           className={`crt-power absolute max-sm:hidden ${BOX}`}
         />
+        {/* phones: badge and control strip on the bezel's chin */}
+        <img
+          src={badge}
+          alt=""
+          className="absolute [image-rendering:pixelated] sm:hidden"
+          style={{ left: px(6 - left), bottom: chinY, width: px(P.badge.w), height: px(P.badge.h) }}
+        />
+        <div
+          className="absolute sm:hidden"
+          style={{
+            right: px(6 - right),
+            bottom: chinY,
+            width: px(P.controls.w),
+            height: px(P.controls.h),
+          }}
+        >
+          <img src={controls} alt="" className="size-full [image-rendering:pixelated]" />
+          <span
+            aria-hidden
+            className="crt-led absolute"
+            style={box(P.controls.led)}
+            data-off={off}
+          />
+          <button
+            type="button"
+            aria-label="Monitor power"
+            aria-pressed={on}
+            onClick={toggle}
+            className="crt-power absolute"
+            style={box(P.controls.power)}
+          />
+        </div>
       </div>
     </div>
   );

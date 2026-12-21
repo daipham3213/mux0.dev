@@ -18,6 +18,7 @@ import { writeFileSync } from "node:fs";
 import { crc32, deflateSync } from "node:zlib";
 
 const PALETTE = {
+  clear: "#000000", // index 0, transparent (tRNS)
   wall: "#d6c9ae",
   wall2: "#cbbd9f",
   wall3: "#bcad8e",
@@ -55,9 +56,16 @@ const PALETTE = {
 const names = Object.keys(PALETTE);
 const C = Object.fromEntries(names.map((n, i) => [n, i]));
 
-const W = 960;
-const H = 240;
-const px = new Uint8Array(W * H);
+// the canvas being drawn; begin() starts a new one (scene, then the phone pieces)
+let W = 0;
+let H = 0;
+let px = new Uint8Array(0);
+function begin(w, h) {
+  W = w;
+  H = h;
+  px = new Uint8Array(w * h); // all 0 = transparent
+}
+begin(960, 240);
 
 // --- drawing primitives ------------------------------------------------------
 
@@ -266,30 +274,37 @@ rect(glass.x, glass.y, glass.w, glass.h, C.g2, (i, j) => {
 });
 
 // chin: badge on the left, a recessed control strip on the right
-const chinY = outer.y + outer.h + 1;
-const badge = "mux0";
-const bw = textWidth(badge) + 6;
-round(kase.x + 14, chinY + 6, bw, 8, 1, C.p3);
-round(kase.x + 15, chinY + 7, bw - 2, 6, 1, C.p4);
-text(kase.x + 17, chinY + 8, badge, C.p0);
-
-const strip = { x: kase.x + kase.w - 86, y: chinY + 6, w: 70, h: 9 };
-rect(strip.x, strip.y, strip.w, strip.h, C.p3);
-rect(strip.x, strip.y, strip.w, 1, C.p4);
-rect(strip.x, strip.y + strip.h - 1, strip.w, 1, C.p0);
-for (let k = 0; k < 4; k++) {
-  const bx = strip.x + 4 + k * 9;
-  rect(bx, strip.y + 3, 6, 3, C.p1);
-  rect(bx, strip.y + 3, 6, 1, C.p0);
-  rect(bx, strip.y + 5, 6, 1, C.p2);
+const BADGE = "mux0";
+const BADGE_SIZE = { w: textWidth(BADGE) + 6, h: 8 };
+function badge(x, y) {
+  round(x, y, BADGE_SIZE.w, BADGE_SIZE.h, 1, C.p3);
+  round(x + 1, y + 1, BADGE_SIZE.w - 2, BADGE_SIZE.h - 2, 1, C.p4);
+  text(x + 3, y + 2, BADGE, C.p0);
 }
-const led = { x: strip.x + 44, y: strip.y + 4, w: 2, h: 2 };
-rect(led.x, led.y, led.w, led.h, C.led);
-const power = { x: strip.x + 54, y: strip.y, w: 9, h: 9 };
-round(power.x, power.y, power.w, power.h, 4.5, C.out);
-round(power.x + 1, power.y + 1, power.w - 2, power.h - 2, 3.5, C.p0);
-round(power.x + 2, power.y + 2, power.w - 4, power.h - 4, 2.5, C.p1);
-rect(power.x + 4, power.y + 3, 1, 3, C.p3); // the | of the power symbol
+const STRIP_SIZE = { w: 70, h: 9 };
+/** Four buttons, the LED and the power button; returns the LED and power boxes. */
+function controls(x, y) {
+  rect(x, y, STRIP_SIZE.w, STRIP_SIZE.h, C.p3);
+  rect(x, y, STRIP_SIZE.w, 1, C.p4);
+  rect(x, y + STRIP_SIZE.h - 1, STRIP_SIZE.w, 1, C.p0);
+  for (let k = 0; k < 4; k++) {
+    const bx = x + 4 + k * 9;
+    rect(bx, y + 3, 6, 3, C.p1);
+    rect(bx, y + 3, 6, 1, C.p0);
+    rect(bx, y + 5, 6, 1, C.p2);
+  }
+  const led = { x: x + 44, y: y + 4, w: 2, h: 2 };
+  rect(led.x, led.y, led.w, led.h, C.led);
+  const power = { x: x + 54, y, w: 9, h: 9 };
+  round(power.x, power.y, power.w, power.h, 4.5, C.out);
+  round(power.x + 1, power.y + 1, power.w - 2, power.h - 2, 3.5, C.p0);
+  round(power.x + 2, power.y + 2, power.w - 4, power.h - 4, 2.5, C.p1);
+  rect(power.x + 4, power.y + 3, 1, 3, C.p3); // the | of the power symbol
+  return { led, power };
+}
+const chinY = outer.y + outer.h + 1;
+badge(kase.x + 14, chinY + 6);
+const { led, power } = controls(kase.x + kase.w - 86, chinY + 6);
 
 // --- keyboard ----------------------------------------------------------------
 
@@ -373,6 +388,7 @@ function png() {
   ihdr.writeUInt32BE(H, 4);
   ihdr[8] = 8; // bit depth
   ihdr[9] = 3; // indexed colour
+  const trns = Buffer.from([0]); // palette index 0 is transparent, the rest opaque
   const plte = Buffer.from(
     names.flatMap((n) => [1, 3, 5].map((k) => parseInt(PALETTE[n].slice(k, k + 2), 16))),
   );
@@ -382,6 +398,7 @@ function png() {
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk("IHDR", ihdr),
     chunk("PLTE", plte),
+    chunk("tRNS", trns),
     chunk("IDAT", deflateSync(raw, { level: 9 })),
     chunk("IEND", Buffer.alloc(0)),
   ]);
@@ -403,20 +420,76 @@ const tube = {
 
 const out = new URL("../src/assets/", import.meta.url);
 writeFileSync(new URL("scene-wide.png", out), png());
+const scene = {
+  width: W,
+  height: H,
+  wall: PALETTE.wall,
+  tube: pct(tube),
+  power: pct(power),
+  led: pct(led),
+  ports: ports.map((p) => ({ ...pct(p), lit: p.lit })),
+};
+
+// --- phone: the phone is the monitor ------------------------------------------
+// A 9-slice bezel for CSS border-image (the middle rows and columns are uniform,
+// so stretching them keeps the pixels square), with the chin in the bottom
+// slice; the badge and the control strip are separate sprites placed on it.
+
+const side = 9; // outline 1, lit edge 1, plastic 2, bevel 2, glass rim 3
+const chin = 14;
+const bottom = 5 + 4 + chin + 2; // rim + bevel, plastic, chin, lit edge + outline
+const mid = 4;
+begin(side * 2 + mid, side + mid + bottom);
+// every shape is the picture hole grown outward, and every rounded corner stays
+// inside a corner slice, so the stretched middle rows and columns are uniform
+const hole = { x: side, y: side, w: mid, h: mid };
+const grow = (r, n) => ({ x: r.x - n, y: r.y - n, w: r.w + 2 * n, h: r.h + 2 * n });
+round(0, 0, W, H, 5, C.out);
+round(1, 1, W - 2, H - 2, 4, C.p3);
+round(1, 1, W - 3, H - 3, 4, C.p0);
+round(2, 2, W - 4, H - 5, 3, C.p1);
+recolor(0, H - chin - 3, W, chin + 3, C.p1, C.p2); // the chin a tone darker
+recolor(0, H - 3, W, 3, C.p3, C.p4);
+const bevel = grow(hole, 5);
+rect(bevel.x, bevel.y, bevel.w, bevel.h, 0, (i, j) => {
+  if (!inRound(i, j, bevel.x, bevel.y, bevel.w, bevel.h, 5)) return false;
+  const t = j - bevel.y;
+  const b = bevel.y + bevel.h - 1 - j;
+  const l = i - bevel.x;
+  const r = bevel.x + bevel.w - 1 - i;
+  const m = Math.min(t, b, l, r);
+  set(i, j, m === t ? C.p3 : m === l ? C.p2 : m === b ? C.p0 : C.p1);
+  return false;
+});
+const rim = grow(hole, 3);
+round(rim.x, rim.y, rim.w, rim.h, 3, C.out);
+const rimIn = grow(hole, 2);
+round(rimIn.x, rimIn.y, rimIn.w, rimIn.h, 2, C.g1);
+rect(hole.x, hole.y, hole.w, hole.h, 0); // the picture shows through
+writeFileSync(new URL("phone-frame.png", out), png());
+
+begin(BADGE_SIZE.w, BADGE_SIZE.h);
+badge(0, 0);
+writeFileSync(new URL("phone-badge.png", out), png());
+
+begin(STRIP_SIZE.w, STRIP_SIZE.h);
+const strip = controls(0, 0);
+writeFileSync(new URL("phone-controls.png", out), png());
+
 writeFileSync(
   new URL("scene.json", out),
   JSON.stringify(
     {
-      width: W,
-      height: H,
-      wall: PALETTE.wall,
-      tube: pct(tube),
-      power: pct({ x: power.x, y: power.y - 1, w: power.w, h: power.h }),
-      led: pct(led),
-      ports: ports.map((p) => ({ ...pct(p), lit: p.lit })),
+      ...scene,
+      phone: {
+        scale: 3,
+        slice: { top: side, right: side, bottom, left: side },
+        badge: BADGE_SIZE,
+        controls: { ...STRIP_SIZE, led: strip.led, power: strip.power },
+      },
     },
     null,
     2,
   ) + "\n",
 );
-console.log(`scene-wide.png ${W}×${H}, glass ${glass.w}×${glass.h} at ${glass.x},${glass.y}`);
+console.log(`scene-wide.png, glass ${glass.w}×${glass.h} at ${glass.x},${glass.y}; phone pieces`);
