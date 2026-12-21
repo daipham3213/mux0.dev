@@ -200,6 +200,9 @@ importers:
       '@fontsource-variable/jetbrains-mono':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/departure-mono':
+        specifier: ^5.2.2
+        version: 5.2.2
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -251,6 +254,9 @@ packages:
 
   '@fontsource-variable/jetbrains-mono@5.3.1':
     resolution: {integrity: sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg==}
+
+  '@fontsource/departure-mono@5.2.2':
+    resolution: {integrity: sha512-P0rjcBES8Z8PoARaNOaIEc68ReTV+7Ed7qOOhrA0zlKLuVlRONzLKxV0Q1zjS+TjJXSON+OQtOBoEmKYbS/e7g==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -1422,6 +1428,8 @@ snapshots:
   '@blazediff/core@1.10.0': {}
 
   '@fontsource-variable/jetbrains-mono@5.3.1': {}
+
+  '@fontsource/departure-mono@5.2.2': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:

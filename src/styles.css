@@ -21,11 +21,22 @@
   --line: color-mix(in oklab, var(--fg) 8%, transparent);
 }
 
-/* the shell page: the room is the photo, the header sits on its wall */
+/* the shell page: the room is the pixel art, the header sits on its wall */
 :root:has(.scene) {
   --bg: #d6c9ae;
   --fg-3: #463f36;
   --line: transparent;
+  /* Departure Mono (loaded by boot.css) on its 11px grid, 7px per character; one
+     weight, so hierarchy comes from colour. Set on body so rem spacing stays 16px. */
+  --font-mono: "Departure Mono", ui-monospace, monospace;
+  font-synthesis: none;
+}
+:root:has(.scene) body {
+  font-size: 11px;
+  line-height: 16px;
+}
+:root:has(.scene) :focus-visible {
+  border-radius: 0;
 }
 
 @theme inline {
@@ -158,27 +169,16 @@
   .crt-tube ::selection {
     background: var(--fg);
     color: var(--bg);
-    text-shadow: none;
   }
 
-  /* scanlines, then the picture darkening toward its edges and one glass highlight */
-  .crt-tube::before,
-  .crt-tube::after {
+  /* scanlines: the one screen effect left; no bloom, vignette or highlight on pixel text */
+  .crt-tube::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    border-radius: inherit;
-  }
-  .crt-tube::before {
-    background: repeating-linear-gradient(180deg, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px);
-  }
-  .crt-tube::after {
-    background:
-      radial-gradient(55% 35% at 22% 10%, rgb(255 255 255 / 0.06), transparent 70%),
-      radial-gradient(ellipse at center, transparent 58%, rgb(0 0 0 / 0.55) 100%);
-    box-shadow: inset 0 0 14px rgb(0 0 0 / 0.85);
+    background: repeating-linear-gradient(180deg, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px);
   }
 
   .crt-picture {
@@ -188,13 +188,13 @@
     padding: 16px 20px;
     background: var(--bg);
     color: var(--fg);
-    text-shadow: 0 0 3px color-mix(in srgb, currentColor 45%, transparent);
     scrollbar-width: thin;
     scrollbar-color: var(--fg-3) transparent;
-    animation: crt-on 450ms var(--ease-out) both;
+    /* power on/off in a few hard steps, like the rest of the pixel scene */
+    animation: crt-on 450ms steps(3, end) both;
   }
   .crt-picture[data-off] {
-    animation: crt-off 300ms var(--ease-out) forwards;
+    animation: crt-off 300ms steps(3, end) forwards;
   }
 
   @keyframes crt-on {
