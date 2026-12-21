@@ -1,6 +1,6 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { type Ctx, type Result, run } from "./commands.ts";
-import { beep, click, soundOn } from "../sound.ts";
+import { beep, click } from "../sound.ts";
 import { complete } from "./complete.ts";
 import { root } from "./content.ts";
 import { display } from "./fs.ts";
@@ -22,7 +22,7 @@ function welcome(): Entry {
   const { result, ms } = timed("neofetch", { root, cwd: "", history: [] });
   result.blocks.push({
     kind: "chips",
-    commands: [...WELCOME_CHIPS, soundOn() ? "sound off" : "sound on"],
+    commands: WELCOME_CHIPS,
   });
   return { id: nextId++, cwd: "", result, ms };
 }
@@ -64,6 +64,7 @@ export function Terminal() {
     setHistory(nextHistory);
     reset();
     if (result.exit !== 0) beep();
+    dispatchEvent(new Event("mux0:traffic"));
     if (result.clear) return setEntries([]);
     setEntries((e) => [...e, { id: nextId++, cwd, input: line, result, ms }]);
     if (result.cwd !== undefined) setCwd(result.cwd);

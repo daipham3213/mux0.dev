@@ -4,7 +4,7 @@
 /*
  * Tokens: see notes/2026-12-18-terminal-portfolio.md.
  * :root is the room and /plain: a light warm ramp.
- * The scene page takes its background from the photo's wall.
+ * The scene page takes its background from the art's wall (scene.json).
  * .crt-tube re-points the same tokens to amber phosphor, so the shell's
  * classes (text-fg, bg-raised, ...) need no CRT-specific variants.
  */
@@ -23,7 +23,7 @@
 
 /* the shell page: the room is the photo, the header sits on its wall */
 :root:has(.scene) {
-  --bg: #c0b49f;
+  --bg: #d6c9ae;
   --fg-3: #463f36;
   --line: transparent;
 }
@@ -66,7 +66,7 @@
 }
 
 @layer components {
-  /* the power button and LED are drawn by the photo; these sit exactly on them */
+  /* the power button and LED are drawn in the art; these sit exactly on them */
   .crt-power {
     border-radius: 9999px;
     transition:
@@ -85,19 +85,43 @@
     border-radius: 9999px;
   }
 
+  /* flat pixel LEDs, no glow: green on, amber on standby */
   .crt-led {
-    border-radius: 9999px;
     background: #63d46b;
-    box-shadow: 0 0 4px rgb(99 212 107 / 0.9);
-    transition: background-color 150ms var(--ease-out);
   }
-  /* standby: amber, like the real thing */
   .crt-led[data-off] {
     background: #e0962e;
-    box-shadow: 0 0 3px rgb(224 150 46 / 0.7);
+  }
+  /* a switch port LED flipped by traffic: off if the art draws it lit, lit if not */
+  .crt-port {
+    background: #6b5426;
+  }
+  .crt-port[data-lit] {
+    background: #ffb000;
   }
 
-  /* --- the picture: amber phosphor on the photo's glass --- */
+  /*
+   * The stage shows the 960×240 art at a whole-number scale so every art pixel
+   * is the same size: its height snaps down to a multiple of 240px, capped so
+   * the monitor still fits the width (109vw ≈ 220 art px visible). Older
+   * browsers without round() take the first height and scale fractionally.
+   * ponytail: windows wider than 4:1 show the page colour at the sides.
+   */
+  @media (min-width: 640px) {
+    .crt-stage {
+      aspect-ratio: var(--ratio);
+      height: min(100dvh, 109vw);
+      height: max(240px, round(down, min(100dvh, 109vw), 240px));
+    }
+  }
+  /* on 2× screens half steps (3.5×) are still whole device pixels */
+  @media (min-width: 640px) and (min-resolution: 2dppx) {
+    .crt-stage {
+      height: max(240px, round(down, min(100dvh, 109vw), 120px));
+    }
+  }
+
+  /* --- the picture: amber phosphor on the art's glass --- */
   .crt-tube {
     --bg: #0d0a05;
     --raised: #2a1d06;
@@ -111,8 +135,7 @@
 
     position: relative;
     overflow: hidden;
-    /* the glass's rounded, slightly bulged corners */
-    border-radius: 4.8% / 6.6%;
+    /* square: the art draws the glass's rounded corners around it */
   }
 
   .crt-tube ::selection {

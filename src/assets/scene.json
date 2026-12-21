@@ -1,0 +1,81 @@
+{
+  "width": 960,
+  "height": 240,
+  "wall": "#d6c9ae",
+  "tube": {
+    "left": 41.9792,
+    "top": 13.75,
+    "width": 16.0417,
+    "height": 47.5
+  },
+  "power": {
+    "left": 56.6667,
+    "top": 67.0833,
+    "width": 0.9375,
+    "height": 3.75
+  },
+  "led": {
+    "left": 55.625,
+    "top": 69.1667,
+    "width": 0.2083,
+    "height": 0.8333
+  },
+  "ports": [
+    {
+      "left": 64.8958,
+      "top": 77.5,
+      "width": 0.3125,
+      "height": 0.8333,
+      "lit": true
+    },
+    {
+      "left": 65.5208,
+      "top": 77.5,
+      "width": 0.3125,
+      "height": 0.8333,
+      "lit": false
+    },
+    {
+      "left": 66.1458,
+      "top": 77.5,
+      "width": 0.3125,
+      "height": 0.8333,
+      "lit": true
+    },
+    {
+      "left": 66.7708,
+      "top": 77.5,
+      "width": 0.3125,
+      "height": 0.8333,
+      "lit": true
+    },
+    {
+      "left": 67.3958,
+      "top": 77.5,
+      "width": 0.3125,
+      "height": 0.8333,
+      "lit": false
+    },
+    {
+      "left": 68.0208,
+      "top": 77.5,
+      "width": 0.3125,
+      "height": 0.8333,
+      "lit": false
+    },
+    {
+      "left": 68.6458,
+      "top": 77.5,
+      "width": 0.3125,
+      "height": 0.8333,
+      "lit": true
+    },
+    {
+      "left": 69.2708,
+      "top": 77.5,
+      "width": 0.3125,
+      "height": 0.8333,
+      "lit": false
+    }
+  ]
+}

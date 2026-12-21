@@ -8,7 +8,7 @@ export function Layout({ children, bleed = false }: { children: ReactNode; bleed
   return bleed ? (
     <div className="relative min-h-dvh">
       <div className="absolute inset-x-0 top-0 z-10">
-        <Header />
+        <Header sound />
       </div>
       <main>{children}</main>
     </div>
