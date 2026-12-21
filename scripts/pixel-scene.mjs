@@ -529,4 +529,36 @@ writeFileSync(
     2,
   ) + "\n",
 );
+// --- favicon: the monitor at 16×16, `>_` on the glass, as SVG rects -----------
+const FAVICON = [
+  "................",
+  ".oooooooooooooo.",
+  ".o000000000000o.",
+  ".o0gggggggggg1o.",
+  ".o0gagggggggg1o.",
+  ".o0ggaggggggg1o.",
+  ".o0gagggggggg1o.",
+  ".o0gggaaagggg1o.",
+  ".o0gggggggggg1o.",
+  ".o0gggggggggg1o.",
+  ".o111111111111o.",
+  ".o2222222222l2o.",
+  ".oooooooooooooo.",
+  "......o11o......",
+  "....oooooooo....",
+  "................",
+];
+if (FAVICON.some((row) => row.length !== 16)) throw new Error("favicon rows must be 16 wide");
+const FAVICON_MAP = { o: "out", 0: "p0", 1: "p1", 2: "p2", g: "g0", a: "amber", l: "led" };
+const runs = FAVICON.flatMap((row, y) =>
+  [...row.matchAll(/([^.])\1*/g)].map((m) => {
+    const fill = PALETTE[FAVICON_MAP[m[1]]];
+    return `<rect x="${m.index}" y="${y}" width="${m[0].length}" height="1" fill="${fill}"/>`;
+  }),
+);
+writeFileSync(
+  new URL("../public/favicon.svg", import.meta.url),
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">${runs.join("")}</svg>\n`,
+);
+
 console.log(`scene-wide.png, glass ${glass.w}×${glass.h} at ${glass.x},${glass.y}; phone pieces`);

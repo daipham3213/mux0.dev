@@ -38,6 +38,10 @@
 :root:has(.scene) :focus-visible {
   border-radius: 0;
 }
+/* pixel UI snaps between states; /plain keeps its short fades */
+:root:has(.scene) header :is(a, button) {
+  transition: none;
+}
 
 /* dark (data-theme set by public/theme.js: the OS, or the `theme` command).
    Screens only: print always uses the light ramp */
@@ -100,11 +104,9 @@
 
 @layer components {
   /* the power button and LED are drawn in the art; these sit exactly on them */
+  /* pixel states: no fades, no blur; the press is a hard 1-art-px shadow */
   .crt-power {
     border-radius: 9999px;
-    transition:
-      background-color 120ms var(--ease-out),
-      box-shadow 120ms var(--ease-out);
   }
   /* the drawn button is ~27px; the hit area reaches 45px for fingers */
   .crt-power::before {
@@ -116,12 +118,11 @@
     background: rgb(0 0 0 / 0.06);
   }
   .crt-power:active {
-    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3);
+    box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.25);
   }
   .crt-power:focus-visible {
     outline: 2px solid #1f1b16;
     outline-offset: 2px;
-    border-radius: 9999px;
   }
 
   /* flat pixel LEDs, no glow: green on, amber on standby */
@@ -210,10 +211,23 @@
     padding: 16px 20px;
     background: var(--bg);
     color: var(--fg);
+    /* a square amber scrollbar; Firefox gets its thin one in the same colours */
     scrollbar-width: thin;
     scrollbar-color: var(--fg-3) transparent;
     /* power on/off in a few hard steps, like the rest of the pixel scene */
     animation: crt-on 450ms steps(3, end) both;
+  }
+  @supports selector(::-webkit-scrollbar) {
+    .crt-picture {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+    .crt-picture::-webkit-scrollbar {
+      width: 6px;
+    }
+    .crt-picture::-webkit-scrollbar-thumb {
+      background: var(--fg-3);
+    }
   }
   .crt-picture[data-off] {
     animation: crt-off 300ms steps(3, end) forwards;
