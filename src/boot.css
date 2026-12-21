@@ -1,10 +1,18 @@
 /*
- * Boot screen while the scene loads (markup in index.html, removed by
- * crt.tsx). Linked straight from index.html so it is styled before any script
- * runs, in dev too; it must not depend on styles.css, which arrives with the bundle.
- * It also brings the shell page's pixel font, so the font starts loading first.
+ * Boot screen while the scene loads (markup in index.html, removed by crt.tsx):
+ * a POST-and-login sequence that plays line by line in CSS alone, so it runs
+ * before any script; a fast load cuts it short. Linked straight from
+ * index.html so it is styled before the bundle arrives, in dev too; it must not
+ * depend on styles.css. It also brings the shell page's pixel font, so the font
+ * starts loading first. No inline styles (CSP), so delays are nth-child rules.
  */
 @import "@fontsource/departure-mono/400.css";
+
+@property --mem {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
 
 .boot {
   position: fixed;
@@ -18,6 +26,7 @@
     22px/32px "Departure Mono",
     ui-monospace,
     monospace;
+  /* a load faster than this never shows the boot screen at all */
   animation: boot-show 0s 150ms both;
 }
 .boot p {
@@ -27,16 +36,106 @@
   color: inherit;
   text-decoration: underline;
 }
+.boot .boot-gap {
+  margin-top: 32px;
+}
+
+/* the pixel CRT from the favicon, where a BIOS puts its logo */
+.boot-logo {
+  position: absolute;
+  top: 32px;
+  right: 32px;
+  width: 128px;
+  height: 128px;
+  image-rendering: pixelated;
+}
+
+/* each line appears at its time, no fade */
+.boot-seq > * {
+  animation: boot-show 0s both;
+}
+.boot-seq > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.boot-seq > :nth-child(4) {
+  animation-delay: 240ms;
+}
+.boot-seq > :nth-child(5) {
+  animation-delay: 860ms;
+}
+.boot-seq > :nth-child(6) {
+  animation-delay: 980ms;
+}
+.boot-seq > :nth-child(7) {
+  animation-delay: 1120ms;
+}
+.boot-seq > :nth-child(8) {
+  animation-delay: 1240ms;
+}
+.boot-seq > :nth-child(9) {
+  animation-delay: 1340ms;
+}
+.boot-seq > :nth-child(10) {
+  animation-delay: 1440ms;
+}
+.boot-seq > :nth-child(11) {
+  animation-delay: 1560ms;
+}
+.boot-seq > :nth-child(12) {
+  animation-delay: 2000ms;
+}
+
+/* memory counts up in 64K steps; without @property it just shows the total */
+.boot-mem {
+  --mem: 655360;
+  counter-reset: mem var(--mem);
+  animation: boot-mem 500ms steps(10) 260ms both;
+}
+.boot-mem::before {
+  content: counter(mem) "K";
+}
+.boot-ok {
+  animation: boot-show 0s 780ms both;
+}
+
+/* the user name types itself */
+.boot-type {
+  display: inline-block;
+  width: 3ch;
+  overflow: hidden;
+  vertical-align: bottom;
+  animation: boot-type 240ms steps(3) 1640ms both;
+}
+
 .boot-cursor {
   display: inline-block;
   width: 0.6em;
   height: 1.1em;
+  vertical-align: text-bottom;
   background: currentColor;
   animation: boot-blink 1s steps(1) infinite;
 }
+
+.boot-hint {
+  position: absolute;
+  bottom: 32px;
+  left: 32px;
+  color: #9c7226;
+}
+
 @keyframes boot-show {
   from {
     visibility: hidden;
+  }
+}
+@keyframes boot-mem {
+  from {
+    --mem: 0;
+  }
+}
+@keyframes boot-type {
+  from {
+    width: 0;
   }
 }
 @keyframes boot-blink {
@@ -44,14 +143,36 @@
     opacity: 0;
   }
 }
+
+/* everything at once, nothing counts, types or blinks */
 @media (prefers-reduced-motion: reduce) {
+  .boot-seq > *,
+  .boot-mem,
+  .boot-ok,
+  .boot-type,
   .boot-cursor {
     animation: none;
   }
 }
-/* phones don't show the photo, so they don't wait for it */
+
+/* phones: the font's 1×, so the longest line fits 360px */
 @media (max-width: 639px) {
   .boot {
-    display: none;
+    padding: 16px;
+    font-size: 11px;
+    line-height: 16px;
+  }
+  .boot .boot-gap {
+    margin-top: 16px;
+  }
+  .boot-logo {
+    top: 16px;
+    right: 16px;
+    width: 48px;
+    height: 48px;
+  }
+  .boot-hint {
+    bottom: 16px;
+    left: 16px;
   }
 }

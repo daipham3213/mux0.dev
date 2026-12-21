@@ -15,15 +15,29 @@
   </head>
   <body>
     <div id="root"></div>
-    <!-- boot screen while the monitor photo loads; crt.tsx removes it -->
-    <div id="boot" class="boot" role="status">
-      <p>mux0.dev BIOS v1.0</p>
-      <p>Memory test… 640K OK</p>
-      <p>Loading scene…</p>
-      <noscript
-        ><p>No JavaScript, no shell. The CV is at <a href="/plain">/plain</a>.</p></noscript
-      >
-      <span aria-hidden="true" class="boot-cursor"></span>
+    <!-- boot screen: plays while the scene loads (no script needed); crt.tsx removes it -->
+    <div id="boot" class="boot" role="status" aria-label="Booting mux0">
+      <img class="boot-logo" src="/favicon.svg" alt="" />
+      <div class="boot-seq">
+        <p>mux0 BIOS v1.0</p>
+        <p>Copyright (C) 2026 mux0.dev</p>
+        <p class="boot-gap">CPU: OpenStack vCPU @ 2.40GHz</p>
+        <p>Memory Test: <span class="boot-mem"></span><span class="boot-ok"> OK</span></p>
+        <p>Detecting drives ... MUX0-CV-SSD</p>
+        <p>Detecting NIC ... eth0 link up 1000Mb/s</p>
+        <p class="boot-gap">Booting mux0 ...</p>
+        <p>[ OK ] Mounted /home/dai</p>
+        <p>[ OK ] Started amber phosphor</p>
+        <p>[ OK ] Started shell</p>
+        <p class="boot-gap">
+          mux0 login: <span class="boot-type">dai</span
+          ><span aria-hidden="true" class="boot-cursor"></span>
+        </p>
+        <noscript
+          ><p>No JavaScript, no shell. The CV is at <a href="/plain">/plain</a>.</p></noscript
+        >
+      </div>
+      <p class="boot-hint">Press any key to skip</p>
     </div>
     <script type="module" src="/src/pages/index.tsx"></script>
   </body>

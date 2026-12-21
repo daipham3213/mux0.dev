@@ -156,8 +156,9 @@ export function Crt({ children }: { children: ReactNode }) {
 }
 
 /**
- * True once the scene image is decoded, at once on phones (no scene there), and
- * after 4 s anyway so a slow or broken image never traps the visitor.
+ * True once the scene image is decoded, at once on phones (no scene there), on
+ * any key or click ("Press any key to skip"; the image shows when it arrives),
+ * and after 4 s anyway so a slow or broken image never traps the visitor.
  * Then it removes the boot screen, which index.html shows before any script runs.
  */
 function useSceneReady(scene: string) {
@@ -169,10 +170,16 @@ function useSceneReady(scene: string) {
     }
     const done = () => setReady(true);
     const timer = setTimeout(done, 4000);
+    addEventListener("keydown", done);
+    addEventListener("pointerdown", done);
     const img = new Image();
     img.src = scene;
     img.decode().then(done, done);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      removeEventListener("keydown", done);
+      removeEventListener("pointerdown", done);
+    };
   }, [ready, scene]);
   return ready;
 }
