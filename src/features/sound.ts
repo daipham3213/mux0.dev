@@ -5,6 +5,8 @@
  * here runs inside one (a key, a click), which is also when the context starts.
  */
 const KEY = "sound";
+/** Fired on window when the setting changes, so the header and the shell agree. */
+export const SOUND_EVENT = "mux0:sound";
 let ctx: AudioContext | undefined;
 
 export function soundOn(): boolean {
@@ -21,6 +23,7 @@ export function setSound(on: boolean) {
   } catch {
     // storage blocked: the choice lasts for this page only
   }
+  if (typeof dispatchEvent === "function") dispatchEvent(new Event(SOUND_EVENT));
 }
 
 function audio(): AudioContext | undefined {

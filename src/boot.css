@@ -1,8 +1,11 @@
 /*
- * Boot screen while the monitor photo loads (markup in index.html, removed by
+ * Boot screen while the scene loads (markup in index.html, removed by
  * crt.tsx). Linked straight from index.html so it is styled before any script
  * runs, in dev too; it must not depend on styles.css, which arrives with the bundle.
+ * It also brings the shell page's pixel font, so the font starts loading first.
  */
+@import "@fontsource/departure-mono/400.css";
+
 .boot {
   position: fixed;
   inset: 0;
@@ -10,12 +13,11 @@
   padding: 32px;
   background: #0d0a05;
   color: #ffb000;
+  /* Departure Mono is drawn on an 11px grid: 22px is its 2× */
   font:
-    14px/22px "JetBrains Mono Variable",
+    22px/32px "Departure Mono",
     ui-monospace,
     monospace;
-  text-shadow: 0 0 3px rgb(255 176 0 / 0.45);
-  -webkit-font-smoothing: antialiased;
   animation: boot-show 0s 150ms both;
 }
 .boot p {

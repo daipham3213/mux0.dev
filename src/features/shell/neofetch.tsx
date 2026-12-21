@@ -1,5 +1,33 @@
-// "mux0" in half-block letters, drawn large.
+// "mux0" in half-block letters; each character is one pixel wide and two tall.
 const MARK = ["█▀▄▀█ █ █ ▀▄▀ █▀█", "█ ▀ █ █▄█ █ █ █▄█"];
+
+/** The mark's pixels (x, y), from the half blocks: █ fills both, ▀ the top, ▄ the bottom. */
+export const markPixels = (mark = MARK) =>
+  mark.flatMap((row, r) =>
+    row
+      .split("")
+      .flatMap((ch, x) => [
+        ...("█▀".includes(ch) ? [[x, 2 * r]] : []),
+        ...("█▄".includes(ch) ? [[x, 2 * r + 1]] : []),
+      ]),
+  );
+
+/** The mark as crisp pixels at a whole size: 8px, 12px when the screen is wide. */
+function Mark() {
+  const w = MARK[0].length;
+  return (
+    <svg
+      aria-hidden
+      viewBox={`0 0 ${w} 4`}
+      shapeRendering="crispEdges"
+      className="w-[136px] shrink-0 fill-current text-fg @lg:w-[204px]"
+    >
+      {markPixels().map(([x, y]) => (
+        <rect key={`${x},${y}`} x={x} y={y} width={1} height={1} />
+      ))}
+    </svg>
+  );
+}
 const STARTED = new Date(2022, 7, 1); // joined FPT Smart Cloud, Aug 2022
 
 export function uptime(now = new Date()) {
@@ -17,13 +45,10 @@ export function Neofetch() {
     ["certs", "CKA · CKAD"],
   ];
   return (
-    <div className="flex flex-col gap-4 @3xl:flex-row @3xl:gap-8">
-      {/* tight leading so the half blocks of the two rows meet */}
-      <pre aria-hidden className="pt-1 text-[24px] leading-[1.15] text-fg @lg:text-[32px]">
-        {MARK.join("\n")}
-      </pre>
+    <div className="flex flex-col gap-4 @2xl:flex-row @2xl:gap-8">
+      <Mark />
       <div>
-        <p className="font-medium text-fg">dai@mux0</p>
+        <p className="text-fg">dai@mux0</p>
         <p aria-hidden className="text-fg-3">
           ────────
         </p>

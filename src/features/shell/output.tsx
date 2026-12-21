@@ -8,7 +8,7 @@ type Run = (line: string) => void;
 const linkClass = "text-accent underline-offset-4 hover:underline";
 // Hover is an inverse block, like a selected cell on a terminal.
 const runClass =
-  "-mx-1 rounded-sm px-1 text-fg transition-colors duration-150 ease-out hover:bg-fg hover:text-bg";
+  "-mx-1 px-1 text-fg transition-colors duration-150 ease-out hover:bg-fg hover:text-bg";
 
 function Link({ href, children }: { href: string; children: ReactNode }) {
   const external = href.startsWith("http");
@@ -57,7 +57,7 @@ function Markdown({ body }: { body: string }) {
             {h ? (
               <>
                 <span className="text-fg-3">{h[1]} </span>
-                <span className="font-medium text-fg">{inline(h[2])}</span>
+                <span className="text-fg">{inline(h[2])}</span>
               </>
             ) : line ? (
               inline(line)
@@ -83,14 +83,14 @@ function FirstCell({ row, onRun }: { row: Row; onRun: Run }) {
   return <span className="text-fg">{label}</span>;
 }
 
-const fold = "@max-3xl:flex @max-3xl:flex-wrap @max-3xl:pb-2";
+const fold = "@max-2xl:flex @max-2xl:flex-wrap @max-2xl:pb-2";
 
 /** Names stay on one line; so does the last column of a wide row. Middle columns wrap. */
 function cellClass(j: number, n: number) {
   if (j === 0) return "whitespace-nowrap";
   if (n < 3) return "";
-  if (j === n - 1) return "whitespace-nowrap @max-3xl:ml-auto";
-  return "@max-3xl:order-last @max-3xl:w-full @max-3xl:pl-[2ch]";
+  if (j === n - 1) return "whitespace-nowrap @max-2xl:ml-auto";
+  return "@max-2xl:order-last @max-2xl:w-full @max-2xl:pl-[2ch]";
 }
 
 function Table({ rows, onRun }: { rows: Row[]; onRun: Run }) {
@@ -149,18 +149,21 @@ export function Output({ block, onRun }: { block: Block; onRun: Run }) {
       );
     case "chips":
       return (
-        <div className="flex flex-wrap items-center gap-2 pt-2">
-          <span className="mr-2 text-fg-3">Type help, or try</span>
-          {block.commands.map((cmd) => (
-            <button
-              key={cmd}
-              type="button"
-              onClick={() => onRun(cmd)}
-              className="h-7 rounded-md border border-line bg-raised px-2 text-fg transition-colors duration-150 ease-out hover:bg-fg hover:text-bg"
-            >
-              {cmd}
-            </button>
-          ))}
+        // the chips wrap as their own block, so a second row lines up with the first chip
+        <div className="flex flex-col gap-2 pt-2 @md:flex-row @md:items-baseline @md:gap-[2ch]">
+          <span className="shrink-0 text-fg-3">Type help, or try</span>
+          <div className="flex flex-wrap gap-2">
+            {block.commands.map((cmd) => (
+              <button
+                key={cmd}
+                type="button"
+                onClick={() => onRun(cmd)}
+                className="border border-line bg-raised px-[1ch] py-0.5 text-fg transition-colors duration-150 ease-out hover:bg-fg hover:text-bg"
+              >
+                {cmd}
+              </button>
+            ))}
+          </div>
         </div>
       );
     case "neofetch":
