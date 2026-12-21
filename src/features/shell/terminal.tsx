@@ -6,7 +6,8 @@ import { root } from "./content.ts";
 import { display } from "./fs.ts";
 import { Output } from "./output.tsx";
 
-type Entry = { id: number; cwd: string; input?: string; result: Result; ms: number };
+/** `ms` is absent for a line cancelled with ^C: nothing ran, so no exit line. */
+type Entry = { id: number; cwd: string; input?: string; result: Result; ms?: number };
 
 const WELCOME_CHIPS = ["about", "projects", "experience", "contact", "help"];
 let nextId = 0;
@@ -105,7 +106,7 @@ export function Terminal() {
       if (window.getSelection()?.toString()) return; // let copy work
       setEntries((es) => [
         ...es,
-        { id: nextId++, cwd, input: `${input}^C`, result: { blocks: [], exit: 130 }, ms: 0 },
+        { id: nextId++, cwd, input: `${input}^C`, result: { blocks: [], exit: 130 } },
       ]);
       reset();
     }
@@ -132,7 +133,7 @@ export function Terminal() {
                 <Output key={i} block={block} onRun={exec} />
               ))}
             </div>
-            {entry.ms > 0 && (
+            {entry.ms !== undefined && (
               <p className="text-right text-fg-3">
                 exit {entry.result.exit} · {Math.max(entry.ms, 0.1).toFixed(1)} ms
               </p>

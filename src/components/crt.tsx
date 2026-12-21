@@ -1,10 +1,15 @@
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
-import badge from "../assets/phone-badge.png";
-import controls from "../assets/phone-controls.png";
-import frame from "../assets/phone-frame.png";
+import badgeNight from "../assets/phone-badge-night.png";
+import badgeDay from "../assets/phone-badge.png";
+import controlsNight from "../assets/phone-controls-night.png";
+import controlsDay from "../assets/phone-controls.png";
+import frameNight from "../assets/phone-frame-night.png";
+import frameDay from "../assets/phone-frame.png";
 import layout from "../assets/scene.json";
-import scene from "../assets/scene-wide.png";
+import sceneNight from "../assets/scene-wide-night.png";
+import sceneDay from "../assets/scene-wide.png";
 import { powerOff, powerOn } from "../features/sound.ts";
+import { useDark } from "../features/theme.ts";
 
 type Box = { left: number; top: number; width: number; height: number };
 
@@ -20,13 +25,19 @@ const BOX = "left-(--l) top-(--t) w-(--w) h-(--h)";
 const P = layout.phone;
 const px = (artPx: number) => `${artPx * P.scale}px`;
 const { top, right, bottom, left } = P.slice;
-const STAGE = {
-  "--ratio": layout.width / layout.height,
-  // phones: the stage itself is the monitor, a 9-slice pixel bezel (see .crt-stage)
-  "--frame": `url(${frame})`,
-  "--slice": `${top} ${right} ${bottom} ${left}`,
-  "--border": [top, right, bottom, left].map(px).join(" "),
-} as CSSProperties;
+/** Every piece of art twice, same pixels: by day and at night (dark theme). */
+const ART = {
+  day: { scene: sceneDay, frame: frameDay, badge: badgeDay, controls: controlsDay },
+  night: { scene: sceneNight, frame: frameNight, badge: badgeNight, controls: controlsNight },
+};
+const stage = (frame: string) =>
+  ({
+    "--ratio": layout.width / layout.height,
+    // phones: the stage itself is the monitor, a 9-slice pixel bezel (see .crt-stage)
+    "--frame": `url(${frame})`,
+    "--slice": `${top} ${right} ${bottom} ${left}`,
+    "--border": [top, right, bottom, left].map(px).join(" "),
+  }) as CSSProperties;
 /** Phone chin pieces sit 4 art px above the bezel's bottom edge, 6 in from its sides. */
 const chinY = px(4 - bottom);
 
@@ -47,7 +58,8 @@ export const TRAFFIC = "mux0:traffic";
  * session reboots. Phones get a plain frame instead of the scene.
  */
 export function Crt({ children }: { children: ReactNode }) {
-  const ready = useSceneReady();
+  const art = ART[useDark() ? "night" : "day"];
+  const ready = useSceneReady(art.scene);
   const blinking = useTraffic();
   const [on, setOn] = useState(true);
   const [boot, setBoot] = useState(0);
@@ -64,11 +76,11 @@ export function Crt({ children }: { children: ReactNode }) {
     <div className="scene relative h-dvh overflow-hidden max-sm:px-2 max-sm:pt-12 max-sm:pb-2">
       {/* the stage: the art at a whole-number scale (see .crt-stage), bottom-centred; above it the page's wall colour continues the wall */}
       <div
-        style={STAGE}
+        style={stage(art.frame)}
         className="crt-stage sm:absolute sm:bottom-0 sm:left-1/2 sm:-translate-x-1/2"
       >
         <img
-          src={scene}
+          src={art.scene}
           alt=""
           className="absolute inset-0 size-full select-none [image-rendering:pixelated] max-sm:hidden"
         />
@@ -108,7 +120,7 @@ export function Crt({ children }: { children: ReactNode }) {
         />
         {/* phones: badge and control strip on the bezel's chin */}
         <img
-          src={badge}
+          src={art.badge}
           alt=""
           className="absolute [image-rendering:pixelated] sm:hidden"
           style={{ left: px(6 - left), bottom: chinY, width: px(P.badge.w), height: px(P.badge.h) }}
@@ -122,7 +134,7 @@ export function Crt({ children }: { children: ReactNode }) {
             height: px(P.controls.h),
           }}
         >
-          <img src={controls} alt="" className="size-full [image-rendering:pixelated]" />
+          <img src={art.controls} alt="" className="size-full [image-rendering:pixelated]" />
           <span
             aria-hidden
             className="crt-led absolute"
@@ -148,7 +160,7 @@ export function Crt({ children }: { children: ReactNode }) {
  * after 4 s anyway so a slow or broken image never traps the visitor.
  * Then it removes the boot screen, which index.html shows before any script runs.
  */
-function useSceneReady() {
+function useSceneReady(scene: string) {
   const [ready, setReady] = useState(() => matchMedia("(max-width: 639px)").matches);
   useEffect(() => {
     if (ready) {
@@ -161,7 +173,7 @@ function useSceneReady() {
     img.src = scene;
     img.decode().then(done, done);
     return () => clearTimeout(timer);
-  }, [ready]);
+  }, [ready, scene]);
   return ready;
 }
 

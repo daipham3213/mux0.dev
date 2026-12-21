@@ -126,3 +126,24 @@ describe("sound", () => {
     expect(sh("sound loud").exit).toBe(2);
   });
 });
+
+describe("theme", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("follows the OS until a choice is saved, and auto clears it", () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => store.set(k, v),
+      removeItem: (k: string) => store.delete(k),
+    });
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    const text = (line: string) => sh(line).blocks;
+    expect(text("theme")).toEqual([{ kind: "text", text: "theme auto (dark)" }]);
+    expect(text("theme light")).toEqual([{ kind: "text", text: "theme light" }]);
+    expect(store.get("theme")).toBe("light");
+    expect(text("theme auto")).toEqual([{ kind: "text", text: "theme auto (dark)" }]);
+    expect(store.has("theme")).toBe(false);
+    expect(sh("theme blue").exit).toBe(2);
+  });
+});

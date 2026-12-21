@@ -39,6 +39,28 @@
   border-radius: 0;
 }
 
+/* dark (data-theme set by public/theme.js: the OS, or the `theme` command).
+   Screens only: print always uses the light ramp */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #16130f;
+    --raised: #211d18;
+    --fg: #ece5d8;
+    --fg-2: #b8ad9c;
+    --fg-3: #948a7b;
+    --accent: #e0a040;
+    --err: #f87171;
+    --ok: #4ade80;
+  }
+  /* the shell page at night: the night art's wall (scene.json wallNight) */
+  :root[data-theme="dark"]:has(.scene) {
+    --bg: #2a2722;
+    --fg: #e8e0d0;
+    --fg-3: #a39886;
+  }
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-raised: var(--raised);

@@ -21,6 +21,7 @@ function candidates(name: string, word: string, ctx: Ctx): string[] {
   if (name === "open") return [...openTargets(ctx.root).keys()];
   if (name === "man") return ["dai"];
   if (name === "sound") return ["on", "off"];
+  if (name === "theme") return ["auto", "dark", "light"];
   return [];
 }
 

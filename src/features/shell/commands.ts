@@ -1,4 +1,5 @@
 import { setSound, soundOn } from "../sound.ts";
+import { resolvedTheme, savedTheme, setTheme } from "../theme.ts";
 import { type DirNode, type FileNode, HOME, display, list, lookup, resolve } from "./fs.ts";
 
 export type Row = { cells: string[]; run?: string; href?: string };
@@ -119,6 +120,16 @@ const sound: Cmd = (args) => {
   return ok({ kind: "text", text: `sound ${soundOn() ? "on" : "off"}` });
 };
 
+/** `theme` shows the theme; `theme dark|light` pins it, `theme auto` follows the OS again. */
+const theme: Cmd = (args) => {
+  const arg = args[0];
+  if (arg !== undefined && arg !== "dark" && arg !== "light" && arg !== "auto")
+    return fail("theme: usage: theme [dark|light|auto]", 2);
+  if (arg) setTheme(arg === "auto" ? undefined : arg);
+  const saved = savedTheme();
+  return ok({ kind: "text", text: saved ? `theme ${saved}` : `theme auto (${resolvedTheme()})` });
+};
+
 // --- portfolio utilities ---------------------------------------------------
 
 /** `<cmd>` lists the folder of the same name as a table; `<cmd> <name>` shows one file from it. */
@@ -184,7 +195,10 @@ const help: Cmd = () =>
       ].map(([cmd, what]) => ({ cells: [cmd, what], run: cmd })),
     },
     muted("shell"),
-    { kind: "text", text: "ls [-l]  cd  cat  pwd  open  history  clear  whoami  plain  sound" },
+    {
+      kind: "text",
+      text: "ls [-l]  cd  cat  pwd  open  history  clear  whoami  plain  sound  theme",
+    },
   );
 
 // --- registry --------------------------------------------------------------
@@ -225,6 +239,7 @@ const commands: Record<string, Cmd> = {
   clear: () => ({ blocks: [], exit: 0, clear: true }),
   plain: () => ({ blocks: [], exit: 0, navigate: "/plain" }),
   sound,
+  theme,
   sudo: () => fail("dai is not in the sudoers file. This incident will be reported"),
 };
 

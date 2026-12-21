@@ -7,8 +7,7 @@ type Run = (line: string) => void;
 
 const linkClass = "text-accent underline-offset-4 hover:underline";
 // Hover is an inverse block, like a selected cell on a terminal.
-const runClass =
-  "-mx-1 px-1 text-fg transition-colors duration-150 ease-out hover:bg-fg hover:text-bg";
+const runClass = "-mx-1 px-1 text-fg hover:bg-fg hover:text-bg";
 
 function Link({ href, children }: { href: string; children: ReactNode }) {
   const external = href.startsWith("http");
@@ -158,7 +157,7 @@ export function Output({ block, onRun }: { block: Block; onRun: Run }) {
                 key={cmd}
                 type="button"
                 onClick={() => onRun(cmd)}
-                className="border border-line bg-raised px-[1ch] py-0.5 text-fg transition-colors duration-150 ease-out hover:bg-fg hover:text-bg"
+                className="border border-line bg-raised px-[1ch] py-0.5 text-fg hover:bg-fg hover:text-bg"
               >
                 {cmd}
               </button>
