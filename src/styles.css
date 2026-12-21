@@ -189,6 +189,24 @@
     /* square: the art draws the glass's rounded corners around it */
   }
 
+  /* the shell's block caret (terminal.tsx): inverse video, blinking in hard steps */
+  .term-caret {
+    background: var(--fg);
+    color: var(--bg);
+    animation: term-blink 1s steps(1) infinite;
+  }
+  @keyframes term-blink {
+    50% {
+      background: transparent;
+      color: inherit;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .term-caret {
+      animation: none;
+    }
+  }
+
   .crt-tube ::selection {
     background: var(--fg);
     color: var(--bg);
