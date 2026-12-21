@@ -1,5 +1,6 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import scene from "../assets/monitor-scene.webp";
+import { powerOff, powerOn } from "../features/sound.ts";
 
 /*
  * Positions on the photo (2800×980 scene), in percent so they scale with it.
@@ -15,13 +16,17 @@ const LED = "left-[57.75%] top-[74.18%] w-[0.25%] h-[0.72%]";
  * the session reboots. Phones get a plain frame instead of the photo.
  */
 export function Crt({ children }: { children: ReactNode }) {
+  const ready = useSceneReady();
   const [on, setOn] = useState(true);
   const [boot, setBoot] = useState(0);
   const off = on ? undefined : "";
   const toggle = () => {
     if (!on) setBoot((b) => b + 1);
+    (on ? powerOff : powerOn)();
     setOn(!on);
   };
+
+  if (!ready) return null;
 
   return (
     <div className="scene relative h-dvh overflow-hidden max-sm:px-2 max-sm:pt-12 max-sm:pb-2">
@@ -50,4 +55,26 @@ export function Crt({ children }: { children: ReactNode }) {
       </div>
     </div>
   );
+}
+
+/**
+ * True once the photo is decoded, at once on phones (no photo there), and
+ * after 4 s anyway so a slow or broken image never traps the visitor.
+ * Then it removes the boot screen, which index.html shows before any script runs.
+ */
+function useSceneReady() {
+  const [ready, setReady] = useState(() => matchMedia("(max-width: 639px)").matches);
+  useEffect(() => {
+    if (ready) {
+      document.getElementById("boot")?.remove();
+      return;
+    }
+    const done = () => setReady(true);
+    const timer = setTimeout(done, 4000);
+    const img = new Image();
+    img.src = scene;
+    img.decode().then(done, done);
+    return () => clearTimeout(timer);
+  }, [ready]);
+  return ready;
 }

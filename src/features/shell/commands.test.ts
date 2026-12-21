@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { type Ctx, run } from "./commands.ts";
 import { buildTree } from "./fs.ts";
 
@@ -106,5 +106,23 @@ describe("shell", () => {
 
   it("empty line does nothing", () => {
     expect(sh("   ")).toEqual({ blocks: [], exit: 0 });
+  });
+});
+
+describe("sound", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("is on by default, and on/off are remembered", () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => store.set(k, v),
+    });
+    expect(sh("sound").blocks).toEqual([{ kind: "text", text: "sound on" }]);
+    expect(sh("sound off").blocks).toEqual([{ kind: "text", text: "sound off" }]);
+    expect(store.get("sound")).toBe("off");
+    expect(sh("sound").blocks).toEqual([{ kind: "text", text: "sound off" }]);
+    expect(sh("sound on").blocks).toEqual([{ kind: "text", text: "sound on" }]);
+    expect(sh("sound loud").exit).toBe(2);
   });
 });
