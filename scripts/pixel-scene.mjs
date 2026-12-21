@@ -53,6 +53,37 @@ const PALETTE = {
   pot: "#a88f75",
   pot2: "#86705a",
 };
+// the same room at night: only what doesn't emit light changes. The glass, the
+// power LED and the port LEDs keep their day values and become the bright spots
+const NIGHT = {
+  ...PALETTE,
+  wall: "#2a2722",
+  wall2: "#24211d",
+  wall3: "#1e1c19",
+  wallHi: "#2f2f34", // moonlight
+  desk: "#4a3828",
+  desk2: "#3f3022",
+  desk3: "#33271c",
+  desk4: "#1d1610",
+  deskHi: "#574231",
+  p0: "#9c9583",
+  p1: "#857e6d",
+  p2: "#6e6858",
+  p3: "#575245",
+  p4: "#3d3a31",
+  out: "#121010",
+  sw0: "#3a3936",
+  sw1: "#2e2d2a",
+  sw2: "#23221f",
+  cable: "#4d6577",
+  cable2: "#3a4d5c",
+  leafHi: "#5c6145",
+  leaf: "#4b5039",
+  leaf2: "#3b3f2d",
+  potHi: "#6e6052",
+  pot: "#5d5145",
+  pot2: "#4a4037",
+};
 const names = Object.keys(PALETTE);
 const C = Object.fromEntries(names.map((n, i) => [n, i]));
 
@@ -374,7 +405,7 @@ rect(consolePort.x, consolePort.y, 3, 2, C.cable); // the plug
 
 // --- write -------------------------------------------------------------------
 
-function png() {
+function png(palette) {
   const chunk = (type, data) => {
     const len = Buffer.alloc(4);
     len.writeUInt32BE(data.length);
@@ -390,7 +421,7 @@ function png() {
   ihdr[9] = 3; // indexed colour
   const trns = Buffer.from([0]); // palette index 0 is transparent, the rest opaque
   const plte = Buffer.from(
-    names.flatMap((n) => [1, 3, 5].map((k) => parseInt(PALETTE[n].slice(k, k + 2), 16))),
+    names.flatMap((n) => [1, 3, 5].map((k) => parseInt(palette[n].slice(k, k + 2), 16))),
   );
   const raw = Buffer.alloc(H * (W + 1));
   for (let y = 0; y < H; y++) raw.set(px.subarray(y * W, (y + 1) * W), y * (W + 1) + 1);
@@ -419,11 +450,17 @@ const tube = {
 };
 
 const out = new URL("../src/assets/", import.meta.url);
-writeFileSync(new URL("scene-wide.png", out), png());
+/** The canvas twice: `<name>.png` by day and `<name>-night.png`, same pixels. */
+const write = (name) => {
+  writeFileSync(new URL(`${name}.png`, out), png(PALETTE));
+  writeFileSync(new URL(`${name}-night.png`, out), png(NIGHT));
+};
+write("scene-wide");
 const scene = {
   width: W,
   height: H,
   wall: PALETTE.wall,
+  wallNight: NIGHT.wall,
   tube: pct(tube),
   power: pct(power),
   led: pct(led),
@@ -466,15 +503,15 @@ round(rim.x, rim.y, rim.w, rim.h, 3, C.out);
 const rimIn = grow(hole, 2);
 round(rimIn.x, rimIn.y, rimIn.w, rimIn.h, 2, C.g1);
 rect(hole.x, hole.y, hole.w, hole.h, 0); // the picture shows through
-writeFileSync(new URL("phone-frame.png", out), png());
+write("phone-frame");
 
 begin(BADGE_SIZE.w, BADGE_SIZE.h);
 badge(0, 0);
-writeFileSync(new URL("phone-badge.png", out), png());
+write("phone-badge");
 
 begin(STRIP_SIZE.w, STRIP_SIZE.h);
 const strip = controls(0, 0);
-writeFileSync(new URL("phone-controls.png", out), png());
+write("phone-controls");
 
 writeFileSync(
   new URL("scene.json", out),
@@ -492,4 +529,36 @@ writeFileSync(
     2,
   ) + "\n",
 );
+// --- favicon: the monitor at 16×16, `>_` on the glass, as SVG rects -----------
+const FAVICON = [
+  "................",
+  ".oooooooooooooo.",
+  ".o000000000000o.",
+  ".o0gggggggggg1o.",
+  ".o0gagggggggg1o.",
+  ".o0ggaggggggg1o.",
+  ".o0gagggggggg1o.",
+  ".o0gggaaagggg1o.",
+  ".o0gggggggggg1o.",
+  ".o0gggggggggg1o.",
+  ".o111111111111o.",
+  ".o2222222222l2o.",
+  ".oooooooooooooo.",
+  "......o11o......",
+  "....oooooooo....",
+  "................",
+];
+if (FAVICON.some((row) => row.length !== 16)) throw new Error("favicon rows must be 16 wide");
+const FAVICON_MAP = { o: "out", 0: "p0", 1: "p1", 2: "p2", g: "g0", a: "amber", l: "led" };
+const runs = FAVICON.flatMap((row, y) =>
+  [...row.matchAll(/([^.])\1*/g)].map((m) => {
+    const fill = PALETTE[FAVICON_MAP[m[1]]];
+    return `<rect x="${m.index}" y="${y}" width="${m[0].length}" height="1" fill="${fill}"/>`;
+  }),
+);
+writeFileSync(
+  new URL("../public/favicon.svg", import.meta.url),
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">${runs.join("")}</svg>\n`,
+);
+
 console.log(`scene-wide.png, glass ${glass.w}×${glass.h} at ${glass.x},${glass.y}; phone pieces`);

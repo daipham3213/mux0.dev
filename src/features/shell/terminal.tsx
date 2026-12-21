@@ -6,7 +6,8 @@ import { root } from "./content.ts";
 import { display } from "./fs.ts";
 import { Output } from "./output.tsx";
 
-type Entry = { id: number; cwd: string; input?: string; result: Result; ms: number };
+/** `ms` is absent for a line cancelled with ^C: nothing ran, so no exit line. */
+type Entry = { id: number; cwd: string; input?: string; result: Result; ms?: number };
 
 const WELCOME_CHIPS = ["about", "projects", "experience", "contact", "help"];
 let nextId = 0;
@@ -43,6 +44,9 @@ export function Terminal() {
   const [cwd, setCwd] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   const [input, setInput] = useState("");
+  // where the block caret sits: the input's own caret, read after every change or move
+  const [caret, setCaret] = useState(0);
+  const [focused, setFocused] = useState(true);
   const [options, setOptions] = useState<string[]>([]);
   const historyIndex = useRef<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -51,6 +55,11 @@ export function Terminal() {
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
   }, [entries, options]);
+
+  // history recall and completion set the value from code, which moves the caret to the end
+  useEffect(() => {
+    setCaret(inputRef.current?.selectionStart ?? input.length);
+  }, [input]);
 
   const reset = () => {
     setInput("");
@@ -105,7 +114,7 @@ export function Terminal() {
       if (window.getSelection()?.toString()) return; // let copy work
       setEntries((es) => [
         ...es,
-        { id: nextId++, cwd, input: `${input}^C`, result: { blocks: [], exit: 130 }, ms: 0 },
+        { id: nextId++, cwd, input: `${input}^C`, result: { blocks: [], exit: 130 } },
       ]);
       reset();
     }
@@ -132,7 +141,7 @@ export function Terminal() {
                 <Output key={i} block={block} onRun={exec} />
               ))}
             </div>
-            {entry.ms > 0 && (
+            {entry.ms !== undefined && (
               <p className="text-right text-fg-3">
                 exit {entry.result.exit} · {Math.max(entry.ms, 0.1).toFixed(1)} ms
               </p>
@@ -144,22 +153,36 @@ export function Terminal() {
       <label className="flex items-baseline">
         <Prompt cwd={cwd} />
         <span className="sr-only">Command</span>
-        <input
-          ref={inputRef}
-          value={input}
-          onChange={(e) => {
-            setInput(e.target.value);
-            setOptions([]);
-          }}
-          onKeyDown={onKeyDown}
-          autoFocus
-          autoComplete="off"
-          autoCapitalize="off"
-          autoCorrect="off"
-          spellCheck={false}
-          enterKeyHint="send"
-          className="min-w-0 flex-1 bg-transparent text-fg caret-accent outline-none [caret-shape:block] max-sm:text-base"
-        />
+        {/* A block caret in every browser: the text and caret drawn here are a copy;
+            the real input lies on top, transparent, and keeps focus, typing and selection.
+            ponytail: the copy doesn't scroll, so past the line's width the block stops at
+            the edge; commands are short */}
+        <span className="relative min-w-0 flex-1 max-sm:text-base">
+          <span aria-hidden className="block overflow-hidden whitespace-pre text-fg">
+            {input.slice(0, caret)}
+            <span className={focused ? "term__caret" : undefined}>{input[caret] ?? " "}</span>
+            {input.slice(caret + 1)}
+          </span>
+          <input
+            ref={inputRef}
+            value={input}
+            onChange={(e) => {
+              setInput(e.target.value);
+              setOptions([]);
+            }}
+            onSelect={(e) => setCaret(e.currentTarget.selectionStart ?? input.length)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            onKeyDown={onKeyDown}
+            autoFocus
+            autoComplete="off"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="send"
+            className="absolute inset-0 size-full bg-transparent text-transparent caret-transparent outline-none"
+          />
+        </span>
       </label>
       {options.length > 0 && <p className="text-fg-3">{options.join("  ")}</p>}
       <div ref={endRef} />

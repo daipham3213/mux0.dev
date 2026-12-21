@@ -1,0 +1,77 @@
+/*
+ * Tokens: see notes/2026-12-18-terminal-portfolio.md.
+ * :root is the room and /plain: a light warm ramp. The shell page (it holds the
+ * .crt block) takes its background from the art's wall (scene.json). Dark mode
+ * and the CRT tube (skins.css) re-point the same tokens, so the components'
+ * classes (text-fg, bg-raised, ...) never name a theme.
+ */
+:root {
+  color-scheme: light;
+  --bg: #f7f4ee;
+  --raised: #efe9df;
+  --fg: #1f1b16;
+  --fg-2: #5e554a;
+  --fg-3: #6f665a;
+  --accent: #9a5800;
+  --err: #dc2626;
+  --ok: #16a34a;
+  --line: color-mix(in oklab, var(--fg) 8%, transparent);
+}
+
+/* the shell page: the room is the pixel art, the header sits on its wall */
+:root:has(.crt) {
+  --bg: #d6c9ae;
+  --fg-3: #463f36;
+  --line: transparent;
+  /* Departure Mono (loaded by boot.css) on its 11px grid, 7px per character; one
+     weight, so hierarchy comes from colour */
+  --font-mono: "Departure Mono", ui-monospace, monospace;
+}
+
+/* dark (data-theme set by public/theme.js: the OS, or the `theme` command).
+   Screens only: print always uses the light ramp */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #16130f;
+    --raised: #211d18;
+    --fg: #ece5d8;
+    --fg-2: #b8ad9c;
+    --fg-3: #948a7b;
+    --accent: #e0a040;
+    --err: #f87171;
+    --ok: #4ade80;
+  }
+  /* the shell page at night: the night art's wall (scene.json wallNight) */
+  :root[data-theme="dark"]:has(.crt) {
+    --bg: #2a2722;
+    --fg: #e8e0d0;
+    --fg-3: #a39886;
+  }
+}
+
+/* print: black on white, whatever the screen shows */
+@media print {
+  :root {
+    --bg: #fff;
+    --fg: #111;
+    --fg-2: #333;
+    --fg-3: #555;
+    --accent: #111;
+    --line: #ddd;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-accent: var(--accent);
+  --color-err: var(--err);
+  --color-ok: var(--ok);
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -7,22 +7,41 @@
       name="description"
       content="Pham Le Gia Dai, cloud platform engineer. OpenStack, VyOS, Kubernetes, OpenTelemetry"
     />
-    <meta name="theme-color" content="#d6c9ae" />
+    <meta name="theme-color" content="#d6c9ae" data-dark="#2a2722" />
+    <script src="/theme.js"></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>mux0.dev</title>
     <link rel="stylesheet" href="/src/boot.css" />
   </head>
   <body>
     <div id="root"></div>
-    <!-- boot screen while the monitor photo loads; crt.tsx removes it -->
-    <div id="boot" class="boot" role="status">
-      <p>mux0.dev BIOS v1.0</p>
-      <p>Memory test… 640K OK</p>
-      <p>Loading scene…</p>
-      <noscript
-        ><p>No JavaScript, no shell. The CV is at <a href="/plain">/plain</a>.</p></noscript
-      >
-      <span aria-hidden="true" class="boot-cursor"></span>
+    <!-- boot screen: plays while the scene loads (no script needed); crt.tsx removes it -->
+    <div id="boot" class="boot" role="status" aria-label="Booting mux0">
+      <img class="boot__logo" src="/favicon.svg" alt="" />
+      <div class="boot__seq">
+        <p class="boot__line">mux0 BIOS v1.0</p>
+        <p class="boot__line">Copyright (C) 2026 mux0.dev</p>
+        <p class="boot__line boot__line--gap">CPU: OpenStack vCPU @ 2.40GHz</p>
+        <p class="boot__line">
+          Memory Test: <span class="boot__mem"></span><span class="boot__ok"> OK</span>
+        </p>
+        <p class="boot__line">Detecting drives ... MUX0-CV-SSD</p>
+        <p class="boot__line">Detecting NIC ... eth0 link up 1000Mb/s</p>
+        <p class="boot__line boot__line--gap">Booting mux0 ...</p>
+        <p class="boot__line">[ OK ] Mounted /home/dai</p>
+        <p class="boot__line">[ OK ] Started amber phosphor</p>
+        <p class="boot__line">[ OK ] Started shell</p>
+        <p class="boot__line boot__line--gap">
+          mux0 login: <span class="boot__type">dai</span
+          ><span aria-hidden="true" class="boot__cursor"></span>
+        </p>
+        <noscript
+          ><p class="boot__line">
+            No JavaScript, no shell. The CV is at <a class="boot__link" href="/plain">/plain</a>.
+          </p></noscript
+        >
+      </div>
+      <p class="boot__hint">Press any key to skip</p>
     </div>
     <script type="module" src="/src/pages/index.tsx"></script>
   </body>

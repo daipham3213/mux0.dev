@@ -1,0 +1,18 @@
+/*
+ * The site's CSS, in cascade order. Layout and spacing are Tailwind utilities in
+ * the components; what Tailwind can't say is hand-written here, OOCSS + BEM:
+ *   tokens   colours and type as custom properties (the skin everything reads)
+ *   base     elements and page-wide rules
+ *   objects  o-*: reusable structure, never colour
+ *   skins    skin-*: re-point the tokens for one part of the page
+ *   blocks   one BEM block per component: block__element--modifier
+ */
+@import "tailwindcss";
+@import "@fontsource-variable/jetbrains-mono";
+
+@import "./tokens.css";
+@import "./base.css";
+@import "./objects.css";
+@import "./skins.css";
+@import "./blocks/crt.css";
+@import "./blocks/term.css";

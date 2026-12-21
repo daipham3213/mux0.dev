@@ -1,0 +1,16 @@
+/* OOCSS objects: structure shared by several blocks, never colour */
+@layer components {
+  /* art drawn at whole-pixel scales: keep the pixels square and hard-edged */
+  .o-pixel {
+    image-rendering: pixelated;
+  }
+
+  /* a box placed on the scene in percent: --l --t --w --h, set from scene.json */
+  .o-box {
+    position: absolute;
+    left: var(--l);
+    top: var(--t);
+    width: var(--w);
+    height: var(--h);
+  }
+}

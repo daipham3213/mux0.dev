@@ -1,0 +1,19 @@
+/* skins: re-point the tokens for one part of the page; structure lives in the blocks */
+@layer components {
+  /* amber phosphor on the CRT's glass: everything inside reads these tokens */
+  .skin-phosphor {
+    --bg: #0d0a05;
+    --raised: #2a1d06;
+    --fg: #ffb000;
+    --fg-2: #c98a1a;
+    --fg-3: #9c7226;
+    --accent: #ffb000;
+    --err: #ffb000;
+    --ok: #ffb000;
+    --line: color-mix(in oklab, var(--fg) 18%, transparent);
+  }
+  .skin-phosphor ::selection {
+    background: var(--fg);
+    color: var(--bg);
+  }
+}

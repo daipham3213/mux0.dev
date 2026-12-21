@@ -2,6 +2,7 @@
   "width": 960,
   "height": 240,
   "wall": "#d6c9ae",
+  "wallNight": "#2a2722",
   "tube": {
     "left": 41.9792,
     "top": 13.75,

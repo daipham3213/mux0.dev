@@ -1,0 +1,168 @@
+/*
+ * crt: the pixel-art room and its monitor (crt.tsx). The block is the page;
+ * the art is drawn by scripts/pixel-scene.mjs and the elements sit on it.
+ *   __stage    the art at a whole-number scale; on phones the monitor bezel
+ *   __art      the room image
+ *   __tube     the glass the picture shows through (skin-phosphor colours it)
+ *   __picture  the shell; --off while the power is off
+ *   __led      power LED, --off on standby
+ *   __port     a switch port LED flipped by traffic, --lit when it lights
+ *   __power    the power button
+ *   __badge, __controls   phones: the pieces on the bezel's chin
+ */
+@layer components {
+  /*
+   * The stage shows the 960×240 art at a whole-number scale so every art pixel
+   * is the same size: its height snaps down to a multiple of 240px, capped so
+   * the monitor still fits the width (109vw ≈ 220 art px visible). Older
+   * browsers without round() take the first height and scale fractionally.
+   * ponytail: windows wider than 4:1 show the page colour at the sides.
+   */
+  @media (min-width: 640px) {
+    .crt__stage {
+      aspect-ratio: var(--ratio);
+      height: min(100dvh, 109vw);
+      height: max(240px, round(down, min(100dvh, 109vw), 240px));
+    }
+  }
+  /* phones: no scene; the stage is the monitor, a pixel bezel drawn as a 9-slice with the chin below */
+  @media (max-width: 639px) {
+    .crt__stage {
+      position: relative;
+      height: calc(100dvh - 56px);
+      border-style: solid;
+      border-width: var(--border);
+      border-image: var(--frame) var(--slice) stretch;
+      image-rendering: pixelated;
+    }
+  }
+  /* on 2× screens half steps (3.5×) are still whole device pixels */
+  @media (min-width: 640px) and (min-resolution: 2dppx) {
+    .crt__stage {
+      height: max(240px, round(down, min(100dvh, 109vw), 120px));
+    }
+  }
+
+  /* square: the art draws the glass's rounded corners around it */
+  .crt__tube {
+    position: relative;
+    overflow: hidden;
+  }
+  /* scanlines: the one screen effect left; no bloom, vignette or highlight on pixel text */
+  .crt__tube::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: repeating-linear-gradient(180deg, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px);
+  }
+
+  .crt__picture {
+    container-type: inline-size;
+    height: 100%;
+    overflow-y: auto;
+    padding: 16px 20px;
+    background: var(--bg);
+    color: var(--fg);
+    /* a square amber scrollbar; Firefox gets its thin one in the same colours */
+    scrollbar-width: thin;
+    scrollbar-color: var(--fg-3) transparent;
+    /* power on/off in a few hard steps, like the rest of the pixel scene */
+    animation: crt-on 450ms steps(3, end) both;
+  }
+  @supports selector(::-webkit-scrollbar) {
+    .crt__picture {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+    .crt__picture::-webkit-scrollbar {
+      width: 6px;
+    }
+    .crt__picture::-webkit-scrollbar-thumb {
+      background: var(--fg-3);
+    }
+  }
+  .crt__picture--off {
+    animation: crt-off 300ms steps(3, end) forwards;
+  }
+  @media (max-width: 639px) {
+    .crt__picture {
+      padding: 14px;
+    }
+  }
+
+  /* flat pixel LEDs, no glow: green on, amber on standby */
+  .crt__led {
+    background: #63d46b;
+  }
+  .crt__led--off {
+    background: #e0962e;
+  }
+  /* off if the art draws the port lit, lit if not */
+  .crt__port {
+    background: #6b5426;
+  }
+  .crt__port--lit {
+    background: #ffb000;
+  }
+
+  /* drawn in the art; this sits exactly on it. Pixel states: no fades, no blur,
+     the press is a hard 1-art-px shadow */
+  .crt__power {
+    border-radius: 9999px;
+  }
+  /* the drawn button is ~27px; the hit area reaches 45px for fingers */
+  .crt__power::before {
+    content: "";
+    position: absolute;
+    inset: -9px;
+  }
+  .crt__power:hover {
+    background: rgb(0 0 0 / 0.06);
+  }
+  .crt__power:active {
+    box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.25);
+  }
+  .crt__power:focus-visible {
+    outline: 2px solid #1f1b16;
+    outline-offset: 2px;
+  }
+
+  @keyframes crt-on {
+    0% {
+      transform: scale(0.4, 0.004);
+      opacity: 0;
+    }
+    40% {
+      transform: scale(1, 0.004);
+      opacity: 1;
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes crt-off {
+    0% {
+      transform: none;
+    }
+    60% {
+      transform: scale(1, 0.004);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(0, 0.004);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .crt__picture,
+    .crt__picture--off {
+      animation: none;
+    }
+    .crt__picture--off {
+      opacity: 0;
+    }
+  }
+}
