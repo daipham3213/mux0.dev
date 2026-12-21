@@ -1,6 +1,6 @@
 import { StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import "../styles.css";
+import "../styles/index.css";
 import { Header } from "./header.tsx";
 
 /** `bleed`: the page fills the window and the header floats over it. */

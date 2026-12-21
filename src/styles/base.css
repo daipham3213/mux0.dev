@@ -1,0 +1,47 @@
+/* elements and page-wide rules */
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 22px;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--raised);
+    color: var(--fg);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+}
+
+/* the shell page (it holds the .crt block): pixel type, square focus, no fades.
+   Unlayered, so they win over the layered defaults above */
+:root:has(.crt) {
+  font-synthesis: none;
+}
+/* on body, so rem spacing stays 16px */
+:root:has(.crt) body {
+  font-size: 11px;
+  line-height: 16px;
+}
+:root:has(.crt) :focus-visible {
+  border-radius: 0;
+}
+/* pixel UI snaps between states; /plain keeps its short fades */
+:root:has(.crt) header :is(a, button) {
+  transition: none;
+}
+
+@media print {
+  header nav {
+    display: none;
+  }
+}

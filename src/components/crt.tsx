@@ -13,7 +13,7 @@ import { useDark } from "../features/theme.ts";
 
 type Box = { left: number; top: number; width: number; height: number };
 
-/** A box on the scene (percent, from scripts/pixel-scene.mjs) as CSS variables for the classes below. */
+/** A box on the scene (percent, from scripts/pixel-scene.mjs) as the variables `o-box` reads. */
 const at = (b: Box) =>
   ({
     "--l": `${b.left}%`,
@@ -21,7 +21,6 @@ const at = (b: Box) =>
     "--w": `${b.width}%`,
     "--h": `${b.height}%`,
   }) as CSSProperties;
-const BOX = "left-(--l) top-(--t) w-(--w) h-(--h)";
 const P = layout.phone;
 const px = (artPx: number) => `${artPx * P.scale}px`;
 const { top, right, bottom, left } = P.slice;
@@ -33,7 +32,7 @@ const ART = {
 const stage = (frame: string) =>
   ({
     "--ratio": layout.width / layout.height,
-    // phones: the stage itself is the monitor, a 9-slice pixel bezel (see .crt-stage)
+    // phones: the stage itself is the monitor, a 9-slice pixel bezel (see .crt__stage)
     "--frame": `url(${frame})`,
     "--slice": `${top} ${right} ${bottom} ${left}`,
     "--border": [top, right, bottom, left].map(px).join(" "),
@@ -63,7 +62,6 @@ export function Crt({ children }: { children: ReactNode }) {
   const blinking = useTraffic();
   const [on, setOn] = useState(true);
   const [boot, setBoot] = useState(0);
-  const off = on ? undefined : "";
   const toggle = () => {
     if (!on) setBoot((b) => b + 1);
     (on ? powerOff : powerOn)();
@@ -73,30 +71,29 @@ export function Crt({ children }: { children: ReactNode }) {
   if (!ready) return null;
 
   return (
-    <div className="scene relative h-dvh overflow-hidden max-sm:px-2 max-sm:pt-12 max-sm:pb-2">
-      {/* the stage: the art at a whole-number scale (see .crt-stage), bottom-centred; above it the page's wall colour continues the wall */}
+    <div className="crt relative h-dvh overflow-hidden max-sm:px-2 max-sm:pt-12 max-sm:pb-2">
+      {/* the stage: the art at a whole-number scale (see .crt__stage), bottom-centred; above it the page's wall colour continues the wall */}
       <div
         style={stage(art.frame)}
-        className="crt-stage sm:absolute sm:bottom-0 sm:left-1/2 sm:-translate-x-1/2"
+        className="crt__stage sm:absolute sm:bottom-0 sm:left-1/2 sm:-translate-x-1/2"
       >
         <img
           src={art.scene}
           alt=""
-          className="absolute inset-0 size-full select-none [image-rendering:pixelated] max-sm:hidden"
+          className="crt__art o-pixel absolute inset-0 size-full select-none max-sm:hidden"
         />
         <div
           style={at(layout.tube)}
-          className="crt-tube max-sm:h-full sm:absolute sm:left-(--l) sm:top-(--t) sm:h-(--h) sm:w-(--w)"
+          className="crt__tube skin-phosphor max-sm:h-full sm:absolute sm:left-(--l) sm:top-(--t) sm:h-(--h) sm:w-(--w)"
         >
-          <div key={boot} className="crt-picture" data-off={off} inert={!on}>
+          <div key={boot} className={`crt__picture ${on ? "" : "crt__picture--off"}`} inert={!on}>
             {children}
           </div>
         </div>
         <span
           aria-hidden
           style={at(layout.led)}
-          className={`crt-led absolute max-sm:hidden ${BOX}`}
-          data-off={off}
+          className={`crt__led o-box max-sm:hidden ${on ? "" : "crt__led--off"}`}
         />
         {layout.ports.map(
           (port, i) =>
@@ -105,8 +102,7 @@ export function Crt({ children }: { children: ReactNode }) {
                 key={i}
                 aria-hidden
                 style={at(port)}
-                className={`crt-port absolute max-sm:hidden ${BOX}`}
-                data-lit={port.lit ? undefined : ""}
+                className={`crt__port o-box max-sm:hidden ${port.lit ? "" : "crt__port--lit"}`}
               />
             ),
         )}
@@ -116,17 +112,17 @@ export function Crt({ children }: { children: ReactNode }) {
           aria-pressed={on}
           onClick={toggle}
           style={at(layout.power)}
-          className={`crt-power absolute max-sm:hidden ${BOX}`}
+          className="crt__power o-box max-sm:hidden"
         />
         {/* phones: badge and control strip on the bezel's chin */}
         <img
           src={art.badge}
           alt=""
-          className="absolute [image-rendering:pixelated] sm:hidden"
+          className="crt__badge o-pixel absolute sm:hidden"
           style={{ left: px(6 - left), bottom: chinY, width: px(P.badge.w), height: px(P.badge.h) }}
         />
         <div
-          className="absolute sm:hidden"
+          className="crt__controls absolute sm:hidden"
           style={{
             right: px(6 - right),
             bottom: chinY,
@@ -134,19 +130,18 @@ export function Crt({ children }: { children: ReactNode }) {
             height: px(P.controls.h),
           }}
         >
-          <img src={art.controls} alt="" className="size-full [image-rendering:pixelated]" />
+          <img src={art.controls} alt="" className="o-pixel size-full" />
           <span
             aria-hidden
-            className="crt-led absolute"
+            className={`crt__led absolute ${on ? "" : "crt__led--off"}`}
             style={box(P.controls.led)}
-            data-off={off}
           />
           <button
             type="button"
             aria-label="Monitor power"
             aria-pressed={on}
             onClick={toggle}
-            className="crt-power absolute"
+            className="crt__power absolute"
             style={box(P.controls.power)}
           />
         </div>

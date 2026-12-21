@@ -1,0 +1,20 @@
+/* term: the shell (terminal.tsx); layout is Tailwind, this is what it can't say */
+@layer components {
+  /* the block caret: inverse video, blinking in hard steps */
+  .term__caret {
+    background: var(--fg);
+    color: var(--bg);
+    animation: term-blink 1s steps(1) infinite;
+  }
+  @keyframes term-blink {
+    50% {
+      background: transparent;
+      color: inherit;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .term__caret {
+      animation: none;
+    }
+  }
+}

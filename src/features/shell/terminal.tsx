@@ -160,7 +160,7 @@ export function Terminal() {
         <span className="relative min-w-0 flex-1 max-sm:text-base">
           <span aria-hidden className="block overflow-hidden whitespace-pre text-fg">
             {input.slice(0, caret)}
-            <span className={focused ? "term-caret" : undefined}>{input[caret] ?? " "}</span>
+            <span className={focused ? "term__caret" : undefined}>{input[caret] ?? " "}</span>
             {input.slice(caret + 1)}
           </span>
           <input
