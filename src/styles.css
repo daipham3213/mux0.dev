@@ -194,48 +194,6 @@
     }
   }
 
-  /* --- boot screen while the photo loads (markup in index.html) --- */
-  .boot {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    padding: 32px;
-    background: #0d0a05;
-    color: #ffb000;
-    text-shadow: 0 0 3px rgb(255 176 0 / 0.45);
-    animation: boot-show 0s 150ms both;
-  }
-  .boot-cursor {
-    display: inline-block;
-    width: 0.6em;
-    height: 1.1em;
-    background: currentColor;
-    animation: boot-blink 1s steps(1) infinite;
-  }
-  @keyframes boot-show {
-    from {
-      visibility: hidden;
-    }
-  }
-  @keyframes boot-blink {
-    50% {
-      opacity: 0;
-    }
-  }
-  .boot a {
-    text-decoration: underline;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .boot-cursor {
-      animation: none;
-    }
-  }
-  @media (max-width: 639px) {
-    .boot {
-      display: none;
-    }
-  }
-
   /* phones: no photo, a plain beige frame around the screen */
   @media (max-width: 639px) {
     .crt-tube {
