@@ -13,7 +13,16 @@
   </head>
   <body>
     <div id="root"></div>
-    <noscript>The shell needs JavaScript. The CV is at <a href="/plain">/plain</a>.</noscript>
+    <!-- boot screen while the monitor photo loads; crt.tsx removes it -->
+    <div id="boot" class="boot" role="status">
+      <p>mux0.dev BIOS v1.0</p>
+      <p>Memory test… 640K OK</p>
+      <p>Loading scene…</p>
+      <noscript
+        ><p>No JavaScript, no shell. The CV is at <a href="/plain">/plain</a>.</p></noscript
+      >
+      <span aria-hidden="true" class="boot-cursor"></span>
+    </div>
     <script type="module" src="/src/pages/index.tsx"></script>
   </body>
 </html>

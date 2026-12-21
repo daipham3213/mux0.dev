@@ -24,7 +24,7 @@ export function Crt({ children }: { children: ReactNode }) {
     setOn(!on);
   };
 
-  if (!ready) return <Boot />;
+  if (!ready) return null;
 
   return (
     <div className="scene relative h-dvh overflow-hidden max-sm:px-2 max-sm:pt-12 max-sm:pb-2">
@@ -58,11 +58,15 @@ export function Crt({ children }: { children: ReactNode }) {
 /**
  * True once the photo is decoded, at once on phones (no photo there), and
  * after 4 s anyway so a slow or broken image never traps the visitor.
+ * Then it removes the boot screen, which index.html shows before any script runs.
  */
 function useSceneReady() {
   const [ready, setReady] = useState(() => matchMedia("(max-width: 639px)").matches);
   useEffect(() => {
-    if (ready) return;
+    if (ready) {
+      document.getElementById("boot")?.remove();
+      return;
+    }
     const done = () => setReady(true);
     const timer = setTimeout(done, 4000);
     const img = new Image();
@@ -71,16 +75,4 @@ function useSceneReady() {
     return () => clearTimeout(timer);
   }, [ready]);
   return ready;
-}
-
-/** POST screen while the photo loads. Hidden for its first 150 ms, so cached visits never flash it. */
-function Boot() {
-  return (
-    <div role="status" className="boot">
-      <p>mux0.dev BIOS v1.0</p>
-      <p>Memory test… 640K OK</p>
-      <p>Loading scene…</p>
-      <span aria-hidden className="boot-cursor" />
-    </div>
-  );
 }

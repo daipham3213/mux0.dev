@@ -194,7 +194,7 @@
     }
   }
 
-  /* --- boot screen while the photo loads --- */
+  /* --- boot screen while the photo loads (markup in index.html) --- */
   .boot {
     position: fixed;
     inset: 0;
@@ -222,9 +222,17 @@
       opacity: 0;
     }
   }
+  .boot a {
+    text-decoration: underline;
+  }
   @media (prefers-reduced-motion: reduce) {
     .boot-cursor {
       animation: none;
+    }
+  }
+  @media (max-width: 639px) {
+    .boot {
+      display: none;
     }
   }
 
