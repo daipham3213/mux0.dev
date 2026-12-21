@@ -20,6 +20,7 @@ function candidates(name: string, word: string, ctx: Ctx): string[] {
   }
   if (name === "open") return [...openTargets(ctx.root).keys()];
   if (name === "man") return ["dai"];
+  if (name === "sound") return ["on", "off"];
   return [];
 }
 

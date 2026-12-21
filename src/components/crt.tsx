@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 import scene from "../assets/monitor-scene.webp";
+import { powerOff, powerOn } from "../features/sound.ts";
 
 /*
  * Positions on the photo (2800×980 scene), in percent so they scale with it.
@@ -21,6 +22,7 @@ export function Crt({ children }: { children: ReactNode }) {
   const off = on ? undefined : "";
   const toggle = () => {
     if (!on) setBoot((b) => b + 1);
+    (on ? powerOff : powerOn)();
     setOn(!on);
   };
 

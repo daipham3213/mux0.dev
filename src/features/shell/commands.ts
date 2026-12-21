@@ -1,3 +1,4 @@
+import { setSound, soundOn } from "../sound.ts";
 import { type DirNode, type FileNode, HOME, display, list, lookup, resolve } from "./fs.ts";
 
 export type Row = { cells: string[]; run?: string; href?: string };
@@ -110,6 +111,14 @@ const open: Cmd = (args, ctx) => {
   return { blocks: [muted(`opening ${url}`)], exit: 0, open: url };
 };
 
+const sound: Cmd = (args) => {
+  const arg = args[0];
+  if (arg !== undefined && arg !== "on" && arg !== "off")
+    return fail("sound: usage: sound [on|off]", 2);
+  if (arg) setSound(arg === "on");
+  return ok({ kind: "text", text: `sound ${soundOn() ? "on" : "off"}` });
+};
+
 // --- portfolio utilities ---------------------------------------------------
 
 /** `<cmd>` lists the folder of the same name as a table; `<cmd> <name>` shows one file from it. */
@@ -175,7 +184,7 @@ const help: Cmd = () =>
       ].map(([cmd, what]) => ({ cells: [cmd, what], run: cmd })),
     },
     muted("shell"),
-    { kind: "text", text: "ls [-l]  cd  cat  pwd  open  history  clear  whoami  plain" },
+    { kind: "text", text: "ls [-l]  cd  cat  pwd  open  history  clear  whoami  plain  sound" },
   );
 
 // --- registry --------------------------------------------------------------
@@ -215,6 +224,7 @@ const commands: Record<string, Cmd> = {
     }),
   clear: () => ({ blocks: [], exit: 0, clear: true }),
   plain: () => ({ blocks: [], exit: 0, navigate: "/plain" }),
+  sound,
   sudo: () => fail("dai is not in the sudoers file. This incident will be reported"),
 };
 
