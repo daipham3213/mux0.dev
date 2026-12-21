@@ -28,11 +28,12 @@ jobs:
           name: dist
           path: dist
 
-  # Pushes deploy to Cloudflare Pages: master is production, other branches get a preview URL.
+  # Deploys to Cloudflare Pages: a tag is production (deployed as the production branch,
+  # master); pushes to other branches get a preview URL; pushes to master don't deploy.
   # Needs repo secrets CLOUDFLARE_API_TOKEN (Pages: Edit) and CLOUDFLARE_ACCOUNT_ID.
   deploy:
     needs: build
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref != 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -52,4 +53,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=mux0-dev --branch=${{ github.ref_name }}
+          command: pages deploy dist --project-name=mux0-dev --branch=${{ github.ref_type == 'tag' && 'master' || github.ref_name }}
