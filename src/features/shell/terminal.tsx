@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from "react";
 import { type Ctx, type Result, run } from "./commands.ts";
 import { beep, click } from "../sound.ts";
 import { complete } from "./complete.ts";
@@ -120,8 +120,9 @@ export function Terminal() {
     }
   };
 
-  // Clicking the terminal focuses the prompt, unless the visitor is selecting text.
-  const focusPrompt = () => {
+  // Clicking the terminal focuses the prompt, unless the visitor is selecting text or playing.
+  const focusPrompt = (e: MouseEvent) => {
+    if ((e.target as Element).closest("snek-game")) return;
     if (!window.getSelection()?.toString()) inputRef.current?.focus();
   };
 
@@ -165,6 +166,7 @@ export function Terminal() {
           </span>
           <input
             ref={inputRef}
+            id="prompt"
             value={input}
             onChange={(e) => {
               setInput(e.target.value);

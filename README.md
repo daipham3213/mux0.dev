@@ -31,14 +31,15 @@ Live at **[mux0.dev](https://mux0.dev)**. The same content as an ordinary, print
 
 ## Commands
 
-| Portfolio                                  |                                                |
-| ------------------------------------------ | ---------------------------------------------- |
-| `about`                                    | who I am                                       |
-| `experience` (`work`)                      | where I've worked; `experience <name>` for one |
-| `projects`                                 | what I've built; `projects <name>` for one     |
-| `skills` · `writing` · `certs` · `contact` | the rest of the CV                             |
-| `resume` (`man dai`)                       | everything at once                             |
-| `neofetch`                                 | the welcome block again                        |
+| Portfolio                                  |                                                                                        |
+| ------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `about`                                    | who I am                                                                               |
+| `experience` (`work`)                      | where I've worked; `experience <name>` for one                                         |
+| `projects`                                 | what I've built; `projects <name>` for one                                             |
+| `skills` · `writing` · `certs` · `contact` | the rest of the CV                                                                     |
+| `resume` (`man dai`)                       | everything at once                                                                     |
+| `neofetch`                                 | the welcome block again                                                                |
+| `snek` (`snake`)                           | [snek](https://github.com/daipham3213/snek), a snake game in Rust and wasm, on the CRT |
 
 Shell: `help`, `ls [-l]`, `cd`, `cat`, `pwd`, `open <name>`, `history`, `clear`, `whoami`, `plain`, `sound [on|off]`, `theme [dark|light|auto]`. Tab completes commands and paths, ↑/↓ walk the history, Ctrl+L clears, Ctrl+C cancels the line. Names in tables and the chips under the welcome block are clickable, so nobody has to type.
 

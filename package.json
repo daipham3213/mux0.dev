@@ -14,7 +14,8 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource/departure-mono": "^5.2.2",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "snek-wasm": "https://github.com/daipham3213/snek/releases/download/v0.2.0/snek-wasm-0.2.0.tgz"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

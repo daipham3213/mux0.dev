@@ -9,7 +9,8 @@ export type Block =
   | { kind: "table"; rows: Row[] }
   | { kind: "names"; items: { label: string; run: string }[] }
   | { kind: "chips"; commands: string[] }
-  | { kind: "neofetch" };
+  | { kind: "neofetch" }
+  | { kind: "snek" };
 
 export type Ctx = { root: DirNode; cwd: string; history: string[] };
 export type Result = {
@@ -130,6 +131,9 @@ const theme: Cmd = (args) => {
   return ok({ kind: "text", text: saved ? `theme ${saved}` : `theme auto (${resolvedTheme()})` });
 };
 
+const snek: Cmd = () =>
+  ok({ kind: "snek" }, muted("arrows or WASD, swipe on a phone · Esc back to the prompt"));
+
 // --- portfolio utilities ---------------------------------------------------
 
 /** `<cmd>` lists the folder of the same name as a table; `<cmd> <name>` shows one file from it. */
@@ -199,6 +203,8 @@ const help: Cmd = () =>
       kind: "text",
       text: "ls [-l]  cd  cat  pwd  open  history  clear  whoami  plain  sound  theme",
     },
+    muted("games"),
+    { kind: "table", rows: [{ cells: ["snek", "snake, in Rust and wasm"], run: "snek" }] },
   );
 
 // --- registry --------------------------------------------------------------
@@ -240,6 +246,8 @@ const commands: Record<string, Cmd> = {
   plain: () => ({ blocks: [], exit: 0, navigate: "/plain" }),
   sound,
   theme,
+  snek,
+  snake: snek,
   sudo: () => fail("dai is not in the sudoers file. This incident will be reported"),
 };
 

@@ -147,3 +147,11 @@ describe("theme", () => {
     expect(sh("theme blue").exit).toBe(2);
   });
 });
+
+describe("snek", () => {
+  it.each(["snek", "snake"])("%s opens the game", (cmd) => {
+    const r = sh(cmd);
+    expect(r.exit).toBe(0);
+    expect(r.blocks[0]).toEqual({ kind: "snek" });
+  });
+});

@@ -209,6 +209,9 @@ importers:
       react-dom:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
+      snek-wasm:
+        specifier: https://github.com/daipham3213/snek/releases/download/v0.2.0/snek-wasm-0.2.0.tgz
+        version: https://github.com/daipham3213/snek/releases/download/v0.2.0/snek-wasm-0.2.0.tgz
     devDependencies:
       '@tailwindcss/vite':
         specifier: ^4.3.5
@@ -1282,6 +1285,10 @@ packages:
     resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
     engines: {node: '>=18'}
 
+  snek-wasm@https://github.com/daipham3213/snek/releases/download/v0.2.0/snek-wasm-0.2.0.tgz:
+    resolution: {integrity: sha512-FhSqrnAzt8+Q2tAlykbXbFAgY1YoQWaYs7ZA17bM27YK0e9sLu6XjchvheujD9LymcN8qoiuoPUfuvtwmCwL6g==, tarball: https://github.com/daipham3213/snek/releases/download/v0.2.0/snek-wasm-0.2.0.tgz}
+    version: 0.2.0
+
   source-map-js@1.3.0:
     resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
     engines: {node: '>=6.0.0'}
@@ -2098,6 +2105,8 @@ snapshots:
       '@polka/url': 1.0.0-next.29
       mrmime: 2.0.1
       totalist: 3.0.1
+
+  snek-wasm@https://github.com/daipham3213/snek/releases/download/v0.2.0/snek-wasm-0.2.0.tgz: {}
 
   source-map-js@1.3.0: {}
 
