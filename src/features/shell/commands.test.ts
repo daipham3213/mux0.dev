@@ -165,6 +165,10 @@ describe("snek", () => {
     });
   });
 
+  it.each(["help snek", "help snake"])("%s == snek --help", (line) => {
+    expect(sh(line)).toEqual(sh("snek --help"));
+  });
+
   it("rejects unknown options", () => {
     expect(sh("snek --fast").exit).toBe(2);
   });

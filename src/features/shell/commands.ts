@@ -207,30 +207,33 @@ const resume: Cmd = (_args, ctx) => {
   );
 };
 
-const help: Cmd = () =>
-  ok(
-    muted("portfolio"),
-    {
-      kind: "table",
-      rows: [
-        ["about", "who I am"],
-        ["experience", "where I've worked"],
-        ["projects", "what I've built"],
-        ["skills", "what I work with"],
-        ["writing", "articles"],
-        ["certs", "certifications"],
-        ["contact", "where to reach me"],
-        ["resume", "everything at once (man dai)"],
-      ].map(([cmd, what]) => ({ cells: [cmd, what], run: cmd })),
-    },
-    muted("shell"),
-    {
-      kind: "text",
-      text: "ls [-l]  cd  cat  pwd  open  history  clear  whoami  plain  sound  theme",
-    },
-    muted("games"),
-    { kind: "table", rows: [{ cells: ["snek", "snake, in Rust and wasm"], run: "snek" }] },
-  );
+/** `help snek` is `snek --help`; any other `help` lists everything. */
+const help: Cmd = (args, ctx) =>
+  args[0] === "snek" || args[0] === "snake"
+    ? snek(["--help"], ctx)
+    : ok(
+        muted("portfolio"),
+        {
+          kind: "table",
+          rows: [
+            ["about", "who I am"],
+            ["experience", "where I've worked"],
+            ["projects", "what I've built"],
+            ["skills", "what I work with"],
+            ["writing", "articles"],
+            ["certs", "certifications"],
+            ["contact", "where to reach me"],
+            ["resume", "everything at once (man dai)"],
+          ].map(([cmd, what]) => ({ cells: [cmd, what], run: cmd })),
+        },
+        muted("shell"),
+        {
+          kind: "text",
+          text: "ls [-l]  cd  cat  pwd  open  history  clear  whoami  plain  sound  theme",
+        },
+        muted("games"),
+        { kind: "table", rows: [{ cells: ["snek", "snake, in Rust and wasm"], run: "snek" }] },
+      );
 
 // --- registry --------------------------------------------------------------
 
