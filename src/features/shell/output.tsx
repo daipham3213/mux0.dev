@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
+import type { SnekGameElement } from "snek-wasm";
+import type {} from "snek-wasm/react";
 import type { Block, Row } from "./commands.ts";
 import { unwrap } from "./markdown.ts";
 import { Neofetch } from "./neofetch.tsx";
@@ -120,6 +122,35 @@ function Table({ rows, onRun }: { rows: Row[]; onRun: Run }) {
   );
 }
 
+/** The game, focused. Its module (wasm inlined) loads on first use, in its own chunk. */
+function Snek() {
+  const ref = useRef<SnekGameElement>(null);
+  useEffect(() => {
+    const el = ref.current!;
+    el.focus();
+    void import("snek-wasm");
+    // the board only takes up room once the wasm compiles: bring all of it into view then
+    const ro = new ResizeObserver(() => {
+      if (!el.offsetHeight) return;
+      el.scrollIntoView({ block: "nearest" });
+      ro.disconnect();
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <snek-game
+      ref={ref}
+      theme="pixel"
+      storage-key="mux0-snek"
+      tabIndex={0}
+      aria-label="Snake game"
+      className="block w-[32ch] max-w-full"
+      onKeyDown={(e) => e.key === "Escape" && document.getElementById("prompt")?.focus()}
+    />
+  );
+}
+
 export function Output({ block, onRun }: { block: Block; onRun: Run }) {
   switch (block.kind) {
     case "text": {
@@ -167,5 +198,7 @@ export function Output({ block, onRun }: { block: Block; onRun: Run }) {
       );
     case "neofetch":
       return <Neofetch />;
+    case "snek":
+      return <Snek />;
   }
 }

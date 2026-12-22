@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from "react";
 import { type Ctx, type Result, run } from "./commands.ts";
 import { beep, click } from "../sound.ts";
 import { complete } from "./complete.ts";
@@ -9,7 +9,7 @@ import { Output } from "./output.tsx";
 /** `ms` is absent for a line cancelled with ^C: nothing ran, so no exit line. */
 type Entry = { id: number; cwd: string; input?: string; result: Result; ms?: number };
 
-const WELCOME_CHIPS = ["about", "projects", "experience", "contact", "help"];
+const WELCOME_CHIPS = ["about", "projects", "experience", "contact", "snek", "help"];
 let nextId = 0;
 
 /** Run a line and time it: the `exit 0 · 0.3 ms` line is a real measurement. */
@@ -120,8 +120,9 @@ export function Terminal() {
     }
   };
 
-  // Clicking the terminal focuses the prompt, unless the visitor is selecting text.
-  const focusPrompt = () => {
+  // Clicking the terminal focuses the prompt, unless the visitor is selecting text or playing.
+  const focusPrompt = (e: MouseEvent) => {
+    if ((e.target as Element).closest("snek-game")) return;
     if (!window.getSelection()?.toString()) inputRef.current?.focus();
   };
 
@@ -165,6 +166,7 @@ export function Terminal() {
           </span>
           <input
             ref={inputRef}
+            id="prompt"
             value={input}
             onChange={(e) => {
               setInput(e.target.value);

@@ -147,3 +147,29 @@ describe("theme", () => {
     expect(sh("theme blue").exit).toBe(2);
   });
 });
+
+describe("snek", () => {
+  it.each(["snek", "snake"])("%s opens the game", (cmd) => {
+    const r = sh(cmd);
+    expect(r.exit).toBe(0);
+    expect(r.blocks[0]).toEqual({ kind: "snek" });
+  });
+
+  it.each(["snek -h", "snek --help", "snake --help"])("%s prints help, no game", (line) => {
+    const r = sh(line);
+    expect(r.exit).toBe(0);
+    expect(r.blocks.some((b) => b.kind === "snek")).toBe(false);
+    expect(r.blocks[0]).toMatchObject({
+      kind: "text",
+      text: expect.stringContaining("usage: snek"),
+    });
+  });
+
+  it.each(["help snek", "help snake"])("%s == snek --help", (line) => {
+    expect(sh(line)).toEqual(sh("snek --help"));
+  });
+
+  it("rejects unknown options", () => {
+    expect(sh("snek --fast").exit).toBe(2);
+  });
+});

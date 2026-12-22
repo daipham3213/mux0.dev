@@ -9,7 +9,8 @@ export type Block =
   | { kind: "table"; rows: Row[] }
   | { kind: "names"; items: { label: string; run: string }[] }
   | { kind: "chips"; commands: string[] }
-  | { kind: "neofetch" };
+  | { kind: "neofetch" }
+  | { kind: "snek" };
 
 export type Ctx = { root: DirNode; cwd: string; history: string[] };
 export type Result = {
@@ -130,6 +131,34 @@ const theme: Cmd = (args) => {
   return ok({ kind: "text", text: saved ? `theme ${saved}` : `theme auto (${resolvedTheme()})` });
 };
 
+const snek: Cmd = (args) => {
+  if (args[0] === "-h" || args[0] === "--help")
+    return ok(
+      {
+        kind: "text",
+        text: "usage: snek [-h|--help]\nSnake, written in Rust and compiled to WebAssembly.",
+      },
+      {
+        kind: "table",
+        rows: [
+          ["arrows, WASD", "steer"],
+          ["swipe", "steer on a phone"],
+          ["Space, tap", "play again after a game over"],
+          ["Esc", "back to the prompt"],
+        ].map((cells) => ({ cells })),
+      },
+      {
+        kind: "md",
+        body: "Best score is kept in this browser. Source: [github.com/daipham3213/snek](https://github.com/daipham3213/snek), MIT",
+      },
+    );
+  if (args.length) return fail(`snek: ${args[0]}: unknown option. Try snek --help`, 2);
+  return ok(
+    { kind: "snek" },
+    muted("arrows or WASD, swipe on a phone · Esc back to the prompt · snek --help"),
+  );
+};
+
 // --- portfolio utilities ---------------------------------------------------
 
 /** `<cmd>` lists the folder of the same name as a table; `<cmd> <name>` shows one file from it. */
@@ -178,28 +207,33 @@ const resume: Cmd = (_args, ctx) => {
   );
 };
 
-const help: Cmd = () =>
-  ok(
-    muted("portfolio"),
-    {
-      kind: "table",
-      rows: [
-        ["about", "who I am"],
-        ["experience", "where I've worked"],
-        ["projects", "what I've built"],
-        ["skills", "what I work with"],
-        ["writing", "articles"],
-        ["certs", "certifications"],
-        ["contact", "where to reach me"],
-        ["resume", "everything at once (man dai)"],
-      ].map(([cmd, what]) => ({ cells: [cmd, what], run: cmd })),
-    },
-    muted("shell"),
-    {
-      kind: "text",
-      text: "ls [-l]  cd  cat  pwd  open  history  clear  whoami  plain  sound  theme",
-    },
-  );
+/** `help snek` is `snek --help`; any other `help` lists everything. */
+const help: Cmd = (args, ctx) =>
+  args[0] === "snek" || args[0] === "snake"
+    ? snek(["--help"], ctx)
+    : ok(
+        muted("portfolio"),
+        {
+          kind: "table",
+          rows: [
+            ["about", "who I am"],
+            ["experience", "where I've worked"],
+            ["projects", "what I've built"],
+            ["skills", "what I work with"],
+            ["writing", "articles"],
+            ["certs", "certifications"],
+            ["contact", "where to reach me"],
+            ["resume", "everything at once (man dai)"],
+          ].map(([cmd, what]) => ({ cells: [cmd, what], run: cmd })),
+        },
+        muted("shell"),
+        {
+          kind: "text",
+          text: "ls [-l]  cd  cat  pwd  open  history  clear  whoami  plain  sound  theme",
+        },
+        muted("games"),
+        { kind: "table", rows: [{ cells: ["snek", "snake, in Rust and wasm"], run: "snek" }] },
+      );
 
 // --- registry --------------------------------------------------------------
 
@@ -240,6 +274,8 @@ const commands: Record<string, Cmd> = {
   plain: () => ({ blocks: [], exit: 0, navigate: "/plain" }),
   sound,
   theme,
+  snek,
+  snake: snek,
   sudo: () => fail("dai is not in the sudoers file. This incident will be reported"),
 };
 
