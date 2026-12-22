@@ -9,7 +9,7 @@ import { Output } from "./output.tsx";
 /** `ms` is absent for a line cancelled with ^C: nothing ran, so no exit line. */
 type Entry = { id: number; cwd: string; input?: string; result: Result; ms?: number };
 
-const WELCOME_CHIPS = ["about", "projects", "experience", "contact", "help"];
+const WELCOME_CHIPS = ["about", "projects", "experience", "contact", "snek", "help"];
 let nextId = 0;
 
 /** Run a line and time it: the `exit 0 · 0.3 ms` line is a real measurement. */
