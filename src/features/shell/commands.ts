@@ -131,8 +131,33 @@ const theme: Cmd = (args) => {
   return ok({ kind: "text", text: saved ? `theme ${saved}` : `theme auto (${resolvedTheme()})` });
 };
 
-const snek: Cmd = () =>
-  ok({ kind: "snek" }, muted("arrows or WASD, swipe on a phone · Esc back to the prompt"));
+const snek: Cmd = (args) => {
+  if (args[0] === "-h" || args[0] === "--help")
+    return ok(
+      {
+        kind: "text",
+        text: "usage: snek [-h|--help]\nSnake, written in Rust and compiled to WebAssembly.",
+      },
+      {
+        kind: "table",
+        rows: [
+          ["arrows, WASD", "steer"],
+          ["swipe", "steer on a phone"],
+          ["Space, tap", "play again after a game over"],
+          ["Esc", "back to the prompt"],
+        ].map((cells) => ({ cells })),
+      },
+      {
+        kind: "md",
+        body: "Best score is kept in this browser. Source: [github.com/daipham3213/snek](https://github.com/daipham3213/snek), MIT",
+      },
+    );
+  if (args.length) return fail(`snek: ${args[0]}: unknown option. Try snek --help`, 2);
+  return ok(
+    { kind: "snek" },
+    muted("arrows or WASD, swipe on a phone · Esc back to the prompt · snek --help"),
+  );
+};
 
 // --- portfolio utilities ---------------------------------------------------
 

@@ -154,4 +154,18 @@ describe("snek", () => {
     expect(r.exit).toBe(0);
     expect(r.blocks[0]).toEqual({ kind: "snek" });
   });
+
+  it.each(["snek -h", "snek --help", "snake --help"])("%s prints help, no game", (line) => {
+    const r = sh(line);
+    expect(r.exit).toBe(0);
+    expect(r.blocks.some((b) => b.kind === "snek")).toBe(false);
+    expect(r.blocks[0]).toMatchObject({
+      kind: "text",
+      text: expect.stringContaining("usage: snek"),
+    });
+  });
+
+  it("rejects unknown options", () => {
+    expect(sh("snek --fast").exit).toBe(2);
+  });
 });
