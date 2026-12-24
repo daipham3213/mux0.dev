@@ -1,6 +1,7 @@
 import { setSound, soundOn } from "../sound.ts";
 import { resolvedTheme, savedTheme, setTheme } from "../theme.ts";
 import { type DirNode, type FileNode, HOME, display, list, lookup, resolve } from "./fs.ts";
+import { unwrap } from "./markdown.ts";
 
 export type Row = { cells: string[]; run?: string; href?: string };
 export type Block =
@@ -111,6 +112,29 @@ const open: Cmd = (args, ctx) => {
   const url = targets.get(args[0]);
   if (!url) return fail(`open: ${args[0]}: unknown target. Try ${names.join(", ")}`);
   return { blocks: [muted(`opening ${url}`)], exit: 0, open: url };
+};
+
+/** Every file under `dir`, folders first. */
+const walk = (dir: DirNode): FileNode[] =>
+  list(dir).flatMap((n) => (n.kind === "dir" ? walk(n) : [n]));
+
+/** `grep <words>`: the words as one literal phrase, any case, in every file. */
+const grep: Cmd = (args, ctx) => {
+  const phrase = args.join(" ").replace(/^(["'])(.*)\1$/, "$2");
+  if (!phrase.trim()) return fail("grep: usage: grep <words>", 2);
+  const blocks = walk(ctx.root).flatMap((f): Block[] => {
+    const hits = unwrap(f.body)
+      .map((line) => line.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim())
+      .filter((line) => line.toLowerCase().includes(phrase.toLowerCase()));
+    const path = display(f.path);
+    return hits.length
+      ? [
+          { kind: "names", items: [{ label: path, run: `cat ${path}` }] },
+          { kind: "text", text: hits.join("\n") },
+        ]
+      : [];
+  });
+  return blocks.length ? ok(...blocks) : fail(`grep: no matches for "${phrase}"`);
 };
 
 const sound: Cmd = (args) => {
@@ -229,7 +253,7 @@ const help: Cmd = (args, ctx) =>
         muted("shell"),
         {
           kind: "text",
-          text: "ls [-l]  cd  cat  pwd  open  history  clear  whoami  plain  sound  theme",
+          text: "ls [-l]  cd  cat  grep  pwd  open  history  clear  whoami  plain  sound  theme",
         },
         muted("games"),
         { kind: "table", rows: [{ cells: ["snek", "snake, in Rust and wasm"], run: "snek" }] },
@@ -262,6 +286,7 @@ const commands: Record<string, Cmd> = {
   ls,
   cd,
   cat,
+  grep,
   pwd: (_args, ctx) => ok({ kind: "text", text: ctx.cwd ? `${HOME}/${ctx.cwd}` : HOME }),
   open,
   whoami: () => ok({ kind: "text", text: "dai" }),
@@ -288,6 +313,24 @@ export const utilityDirs: Record<string, string> = {
   work: "experience",
   projects: "projects",
 };
+
+const linkable = new Set([
+  "about",
+  "experience",
+  "projects",
+  "skills",
+  "writing",
+  "certs",
+  "contact",
+  "resume",
+]);
+
+/** `#projects/vpnaas` → `projects vpnaas`. Portfolio commands only: a link can't run anything else. */
+export function fromHash(hash: string): string | undefined {
+  const [, name, arg] = /^#([a-z]+)(?:\/([\w.-]+))?\/?$/.exec(hash) ?? [];
+  if (!linkable.has(name)) return undefined;
+  return arg ? `${name} ${arg}` : name;
+}
 
 export function run(line: string, ctx: Ctx): Result {
   const [name, ...args] = line.trim().split(/\s+/);

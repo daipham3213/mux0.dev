@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { type Ctx, run } from "./commands.ts";
+import { type Ctx, fromHash, run } from "./commands.ts";
 import { buildTree } from "./fs.ts";
 
 const root = buildTree({
@@ -172,4 +172,52 @@ describe("snek", () => {
   it("rejects unknown options", () => {
     expect(sh("snek --fast").exit).toBe(2);
   });
+});
+
+describe("grep", () => {
+  const files = buildTree({
+    "about.md": "I run Kubernetes\nclusters and C++ (sometimes)",
+    "projects/a.md": "- see [the kubernetes repo](https://x.test/secret)\n- other",
+  });
+  const grep = (line: string) => run(line, { root: files, cwd: "projects", history: [] });
+
+  it("finds any case in every file, grouped by file", () => {
+    expect(grep("grep KUBERNETES")).toEqual({
+      exit: 0,
+      blocks: [
+        {
+          kind: "names",
+          items: [{ label: "~/projects/a.md", run: "cat ~/projects/a.md" }],
+        },
+        { kind: "text", text: "- see the kubernetes repo" },
+        { kind: "names", items: [{ label: "~/about.md", run: "cat ~/about.md" }] },
+        { kind: "text", text: "I run Kubernetes clusters and C++ (sometimes)" },
+      ],
+    });
+  });
+
+  it.each(["grep kubernetes clusters", 'grep "kubernetes clusters"', "grep c++ (some"])(
+    "%s matches a literal phrase, across wrapped lines",
+    (line) => expect(grep(line).blocks).toHaveLength(2),
+  );
+
+  it("fails like grep: 1 for no match, 2 for bad usage", () => {
+    expect(grep("grep secret").exit).toBe(1);
+    expect(grep("grep").exit).toBe(2);
+    expect(grep('grep ""').exit).toBe(2);
+  });
+});
+
+describe("fromHash", () => {
+  it.each([
+    ["#projects/vpnaas", "projects vpnaas"],
+    ["#projects/", "projects"],
+    ["#about", "about"],
+    ["", undefined],
+    ["#", undefined],
+    ["#open/github", undefined],
+    ["#theme/dark", undefined],
+    ["#constructor", undefined],
+    ["#projects/%E0%A4%A", undefined],
+  ])("%s -> %s", (hash, line) => expect(fromHash(hash)).toBe(line));
 });

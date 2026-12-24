@@ -1,5 +1,5 @@
 import { type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from "react";
-import { type Ctx, type Result, run } from "./commands.ts";
+import { type Ctx, type Result, fromHash, run } from "./commands.ts";
 import { beep, click } from "../sound.ts";
 import { complete } from "./complete.ts";
 import { root } from "./content.ts";
@@ -28,6 +28,14 @@ function welcome(): Entry {
   return { id: nextId++, cwd: "", result, ms };
 }
 
+/** The command in the link the visitor followed (`/#projects/vpnaas`), already run. */
+function linked(): Entry[] {
+  const input = fromHash(location.hash);
+  if (!input) return [];
+  const { result, ms } = timed(input, { root, cwd: "", history: [input] });
+  return [{ id: nextId++, cwd: "", input, result, ms }];
+}
+
 function Prompt({ cwd }: { cwd: string }) {
   return (
     <span className="mr-[1ch] shrink-0">
@@ -40,9 +48,12 @@ function Prompt({ cwd }: { cwd: string }) {
 }
 
 export function Terminal() {
-  const [entries, setEntries] = useState<Entry[]>(() => [welcome()]);
+  const [entries, setEntries] = useState<Entry[]>(() => [welcome(), ...linked()]);
   const [cwd, setCwd] = useState("");
-  const [history, setHistory] = useState<string[]>([]);
+  const [history, setHistory] = useState<string[]>(() => {
+    const line = fromHash(location.hash);
+    return line ? [line] : [];
+  });
   const [input, setInput] = useState("");
   // where the block caret sits: the input's own caret, read after every change or move
   const [caret, setCaret] = useState(0);
@@ -82,6 +93,16 @@ export function Terminal() {
     if (result.navigate) location.href = result.navigate;
     inputRef.current?.focus();
   };
+
+  // a link pasted into an open tab only changes the hash; no deps, so `exec` is never stale
+  useEffect(() => {
+    const onHash = () => {
+      const line = fromHash(location.hash);
+      if (line) exec(line);
+    };
+    addEventListener("hashchange", onHash);
+    return () => removeEventListener("hashchange", onHash);
+  });
 
   const recall = (step: -1 | 1) => {
     if (!history.length) return;
