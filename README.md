@@ -2,7 +2,7 @@
 
 My CV as a shell. `ls`, `cd` and `cat` your way through it on a beige 90s CRT, in a pixel-art homelab corner.
 
-Live at **[mux0.dev](https://mux0.dev)**. The same content as an ordinary, printable page is at [mux0.dev/plain](https://mux0.dev/plain).
+Live at **[mux0.dev](https://mux0.dev)**. The same content as an ordinary, printable page is at [mux0.dev/plain](https://mux0.dev/plain), and as text: `curl https://mux0.dev/cv.txt`.
 
 ![The shell on the CRT, 1920×1080](docs/screenshots/desktop.webp)
 
@@ -41,12 +41,15 @@ Live at **[mux0.dev](https://mux0.dev)**. The same content as an ordinary, print
 | `neofetch`                                 | the welcome block again                                                                |
 | `snek` (`snake`)                           | [snek](https://github.com/daipham3213/snek), a snake game in Rust and wasm, on the CRT |
 
-Shell: `help`, `ls [-l]`, `cd`, `cat`, `pwd`, `open <name>`, `history`, `clear`, `whoami`, `plain`, `sound [on|off]`, `theme [dark|light|auto]`. Tab completes commands and paths, ↑/↓ walk the history, Ctrl+L clears, Ctrl+C cancels the line. Names in tables and the chips under the welcome block are clickable, so nobody has to type.
+Shell: `help`, `ls [-l]`, `cd`, `cat`, `grep <words>`, `pwd`, `open <name>`, `history`, `clear`, `whoami`, `plain`, `sound [on|off]`, `theme [dark|light|auto]`. Tab completes commands and paths, ↑/↓ walk the history, Ctrl+L clears, Ctrl+C cancels the line. Names in tables and the chips under the welcome block are clickable, so nobody has to type.
+
+A link can carry a portfolio command: [mux0.dev/#projects/vpnaas](https://mux0.dev/#projects/vpnaas) opens the shell with `projects vpnaas` already run.
 
 ## How it works
 
 - **Content is the filesystem.** Every file under `src/content/` is a Markdown file with frontmatter (`title`, `summary`, `period`, `url`, …). The shell and `/plain` both read these files, so the CV lives in one place.
 - **The terminal is plain HTML text**, not a canvas, so screen readers and search engines can read it. Commands are pure functions in `src/features/shell/commands.ts` that return output blocks.
+- **`/plain` works without JavaScript.** The last step of the build (`scripts/prerender.mjs`) renders it into its HTML, and writes `cv.txt` from the same files.
 - **The pixel art is generated.** `scripts/pixel-scene.mjs` draws the scene (monitor, keyboard, plant, an 8-port switch wired by a console cable), the phone bezel and the favicon pixel by pixel. It writes small indexed PNGs to `src/assets/`, each twice (by day and with a night palette), `public/favicon.svg`, and `scene.json` with where the screen, power button and LEDs sit. Run `pnpm run art` after changing it; the output is deterministic.
 - **Whole pixels only.** The scene scales by whole numbers (3×, 4×, and 3.5× on 2× screens), so every art pixel is the same size. The text is [Departure Mono](https://github.com/rektdeckard/departure-mono) on its 11 px grid.
 - **Day and night.** The site follows the OS's light or dark setting; `theme dark|light` pins one and `theme auto` follows the OS again. At night the room is the same art with a dim palette and moonlight in the window, so the screen and the LEDs are the brightest things in it. `/plain` has a dark version too and always prints light.

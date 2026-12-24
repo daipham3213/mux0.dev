@@ -1,5 +1,5 @@
 import { StrictMode, type ReactNode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import "../styles/index.css";
 import { Header } from "./header.tsx";
 
@@ -20,11 +20,14 @@ export function Layout({ children, bleed = false }: { children: ReactNode; bleed
   );
 }
 
-/** Mount a page into #root inside the shared layout. */
+/** Mount a page into #root inside the shared layout; a prerendered page is hydrated. */
 export function mount(page: ReactNode, { bleed = false } = {}) {
-  createRoot(document.getElementById("root")!).render(
+  const root = document.getElementById("root")!;
+  const app = (
     <StrictMode>
       <Layout bleed={bleed}>{page}</Layout>
-    </StrictMode>,
+    </StrictMode>
   );
+  if (root.hasChildNodes()) hydrateRoot(root, app);
+  else createRoot(root).render(app);
 }

@@ -156,7 +156,8 @@ export function Output({ block, onRun }: { block: Block; onRun: Run }) {
     case "text": {
       const tone =
         block.tone === "error" ? "text-err" : block.tone === "muted" ? "text-fg-3" : "text-fg";
-      return <pre className={`whitespace-pre-wrap ${tone}`}>{block.text}</pre>;
+      // not <pre>: it would reset the font to the page default, JetBrains Mono
+      return <div className={`whitespace-pre-wrap ${tone}`}>{block.text}</div>;
     }
     case "md":
       return <Markdown body={block.body} />;

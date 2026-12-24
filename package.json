@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev",
-    "build": "tsc && vp build",
+    "build": "tsc && vp build && vp build --ssr src/prerender.tsx --outDir node_modules/.prerender && node scripts/prerender.mjs",
     "preview": "vp preview",
     "test": "vp test",
     "art": "node scripts/pixel-scene.mjs"
